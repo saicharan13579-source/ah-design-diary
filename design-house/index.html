@@ -204,6 +204,7 @@ input[type=search]{border-radius:12px;box-shadow:none}
 .prevproj ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}
 .psrc{color:var(--muted);font-weight:500}
 .pnx{color:var(--info)}
+.nxt.red,.nxt.red i,.pnx.red{color:var(--warn);font-weight:600}
 .nxt{margin-top:5px;font-size:13px;color:var(--info);font-weight:500}
 .nxt i{font-style:normal;color:var(--muted);font-weight:400}
 </style>
@@ -464,7 +465,7 @@ const WEEKS = [
         {src:"Interiors", tag:"done", t:"Club house renders concluded"},
         {src:"Interiors", tag:"amber", t:"Club house BOQ under review; estimates under process"} ]},
       { p:"utf", name:"UTF", points:[
-        {src:"Digital integrations", tag:"pending", t:"Pending: four amenity buildings (~3.8 acres), aerial/skywalk with the 10 vantage points, 60 unsold plots and the Fatehpur Bridge to gate route; plus VR navigation, UI, 360° views, amenity tagging, inventory and Sell.Do CRM integration", when:"Est. date", next:"To be confirmed by OpenSky"} ]},
+        {src:"Digital integrations", tag:"pending", t:"Pending: four amenity buildings (~3.8 acres), aerial/skywalk with the 10 vantage points, 60 unsold plots and the Fatehpur Bridge to gate route; plus VR navigation, UI, 360° views, amenity tagging, inventory and Sell.Do CRM integration", when:"Est. date", next:"To be confirmed by OpenSky", red:true} ]},
       { p:"edge", name:"EDGE", points:[
         {src:"Approvals", tag:"amber", t:"RERA application", when:"Est. 5 Dec", next:"Estimated date"},
         {src:"Presentation, concept & storyline", tag:"amber", t:"Layout presentation", when:"Est.", next:"Date to be confirmed"} ]},
@@ -484,9 +485,9 @@ const WEEKS = [
         {src:"Designs & conceptual", tag:"red", t:"Floor plans conclusion", when:"Est. Dec 1st week", next:"Floor plans concluded"},
         {src:"Presentation, concept & storyline", tag:"amber", t:"Detail model", when:"Est.", next:"Date to be confirmed"} ]},
       { p:"uta", name:"UTA · Urban Trilla Apartments", points:[
-        {src:"Digital integrations", tag:"pending", t:"Pending: balcony scans (A404, A503, B701 and the 6 unsold flats), master layout and landscape, clubhouse and terrace pool, aerial/skywalk, and 3D model with flat availability", when:"Est. date", next:"To be confirmed by OpenSky"} ]},
+        {src:"Digital integrations", tag:"pending", t:"Pending: balcony scans (A404, A503, B701 and the 6 unsold flats), master layout and landscape, clubhouse and terrace pool, aerial/skywalk, and 3D model with flat availability", when:"Est. date", next:"To be confirmed by OpenSky", red:true} ]},
       { p:"iqon-west", name:"IQON WEST", points:[
-        {src:"Digital integrations", tag:"pending", t:"Pending: Villas 15 & 19 balcony, entrance and terrace views; aerial/skywalk; Fatehpur Bridge to gate route joined to the Konak route; villa availability in the master layouts", when:"Est. date", next:"To be confirmed by OpenSky"} ]},
+        {src:"Digital integrations", tag:"pending", t:"Pending: Villas 15 & 19 balcony, entrance and terrace views; aerial/skywalk; Fatehpur Bridge to gate route joined to the Konak route; villa availability in the master layouts", when:"Est. date", next:"To be confirmed by OpenSky", red:true} ]},
       { p:null, name:"MDP25", points:[
         {src:"Targets", t:"EC filing and revenue clearance", when:"15 Jan 2027", next:"Target date"},
         {src:"Designs & conceptual", tag:"amber", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]},
@@ -672,7 +673,7 @@ const TAGLAB={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red
 function weekBlock(w,top){
   const kids=WEEKS.filter(k=>k.in===w.id);
   return `<details class="prevwk${top?"":" sub"}"><summary><span><span class="eyebrow">${esc(w.range)}</span><b>${esc(w.label)}</b>${w.sub?`<small>${esc(w.sub)}</small>`:""}</span><span class="count">${w.projects.reduce((s,x)=>s+x.points.length,0)} updates</span></summary>
-    <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?`<b class="tg tg-${q.tag}">${TAGLAB[q.tag]}</b> `:""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}
+    <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?`<b class="tg tg-${q.tag}">${TAGLAB[q.tag]}</b> `:""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx${q.red?" red":""}">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}
     ${kids.length?`<div class="kids"><div class="eyebrow">Earlier weeks combined here</div>${kids.map(k=>weekBlock(k,false)).join("")}</div>`:""}</div></details>`;
 }
 function viewUpdates(){
@@ -687,7 +688,7 @@ function viewUpdates(){
       const groups=[...new Set(x.points.map(q=>q.src||""))].sort((a,b)=>(a?1:0)-(b?1:0));
       return `<section class="wkcard">
       <div class="wkt">${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:`<a>${esc(x.name)}</a>`}<span class="count">${x.points.length} ${x.points.length>1?"updates":"update"}</span></div>
-      ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src"><b class="tg tg-${q.tag}">${({done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"})[q.tag]}</b></span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
+      ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src"><b class="tg tg-${q.tag}">${({done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"})[q.tag]}</b></span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt${q.red?" red":""}"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
     </section>`}).join("")}</div>
     ${PREV.length?`<div class="eyebrow" style="margin-top:6px">Previous weeks</div>`:""}${PREV.map(w=>weekBlock(w,true)).join("")}
     <section id="tracker" style="display:grid;gap:16px;margin-top:18px"></section>
