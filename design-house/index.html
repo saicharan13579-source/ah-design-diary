@@ -181,6 +181,11 @@ input[type=search]{border-radius:12px;box-shadow:none}
 .tg{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
 .tg-done{background:var(--accent-soft);color:var(--accent)}
 .tg-pending{background:var(--warn-soft);color:var(--warn)}
+.tg-green{background:rgba(22,163,74,.14);color:#15803d}
+.tg-amber{background:rgba(217,119,6,.16);color:#b45309}
+.tg-red{background:var(--warn-soft);color:var(--warn)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg-green{color:#4ade80}:root:not([data-theme="light"]) .tg-amber{color:#fbbf24}}
+:root[data-theme="dark"] .tg-green{color:#4ade80}:root[data-theme="dark"] .tg-amber{color:#fbbf24}
 .wksub{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}
 .nxt{margin-top:5px;font-size:13px;color:var(--info);font-weight:500}
 .nxt i{font-style:normal;color:var(--muted);font-weight:400}
@@ -220,7 +225,10 @@ const PROJECTS = [
       {a:"PCB NOC", s:"Received. Amendment pending for additional extent.", dt:"2026-12-07", target:true},
       {a:"Fire NOC", s:"Application submitted on 9 Nov 2026. Under process.", dt:"2026-11-14", target:true},
       {a:"HMDA Building Permission", s:"Under process", dt:"2026-12-31", target:true}] },
-  { id:"m82", name:"M82" },
+  { id:"m82", name:"M82",
+    approvals:[
+      {a:"EC Application", s:"Estimated 10 Dec 2026", dt:"2026-12-10", target:true, c:"progress", rag:"green"},
+      {a:"EC Filing", s:"Target 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending"}] },
   { id:"iqon-west", name:"IQON WEST" },
   { id:"edge", name:"EDGE", full:"Edge Villas", location:"Shankarpally, Hyderabad", drawings: EDGE.drawings, team: EDGE.appointments,
     approvals:[
@@ -233,10 +241,11 @@ const PROJECTS = [
       {a:"Environmental Clearance", s:"Received. Amendment submitted for additional extent.", dt:"2026-11-26", target:true},
       {a:"PCB NOC", s:"Received. Amendment pending for additional extent.", dt:"2026-12-26", target:true},
       {a:"HMDA Building Permission", s:"Approved. Final proceeding letter received.", dt:"2026-11-10"},
-      {a:"RERA", s:"Under process", dt:"2026-12-31", target:true}] },
+      {a:"RERA Application", s:"Estimated 5 Dec 2026", dt:"2026-12-05", target:true, c:"progress", rag:"amber"}] },
   { id:"bitc", name:"BITC", full:"Breeze in the Courtyard", location:"Kondakal, Mokila",
     drawings: BITC.drawings, team: BITC.appointments },
-  { id:"s73", name:"S73" },
+  { id:"s73", name:"S73",
+    approvals:[ {a:"EC Filing", s:"Target 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending"}] },
   { id:"uta", name:"UTA" },
   { id:"experience-centre", name:"Experience Centre", location:"Mokila", drawings: EC.drawings, team: EC.appointments },
   { id:"the-woods", name:"The Woods", location:"Keesaragutta, Bommalaramaram",
@@ -270,7 +279,7 @@ PROJECTS.forEach(p => p.group = Object.keys(PLAN).find(g => PLAN[g].includes(p.i
 const ORDER = Object.values(PLAN).flat();
 const rankP = id => { const i = ORDER.indexOf(id); return i < 0 ? 999 : i; };
 const sortProj = L => [...L].sort((a,b) => rankP(a.p) - rankP(b.p));
-const TAGR = {done:0, undefined:1, pending:2};
+const TAGR = {done:0, green:1, amber:1, red:1, undefined:2, pending:3};
 const sortPts = L => L.map((q,i)=>[q,i]).sort((a,b)=>(TAGR[a[0].tag]-TAGR[b[0].tag])||(a[1]-b[1])).map(x=>x[0]);
 PROJECTS.sort((a,b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 function acat(x){
@@ -423,7 +432,7 @@ function tabApprovals(p){
   const draw=()=>{const L=A.filter(x=>ui.af==="all"||x.c===ui.af);
     $("#alist").innerHTML=L.length?`<div class="list">${L.map(x=>{
       let when="";if(isDate(x.dt)){if(x.target&&x.c!=="done"){const d=days(x.dt);when=`Target ${fmt(x.dt)}<small style="${d<0?"color:var(--warn)":""}">${d<0?Math.abs(d)+" days overdue":d===0?"Today":d+" days left"}</small>`}else when=`${fmt(x.dt)}<small>${ALAB[x.c]}</small>`}else when=`–<small>${ALAB[x.c]}</small>`;
-      return `<div class="row"><span class="dot" style="background:${ACOL[x.c]}"></span><div class="t"><div>${esc(x.a)}</div><small style="font-family:var(--f-body);font-size:13px">${esc(x.s)}</small></div><div class="d">${when}</div></div>`}).join("")}</div>`:`<div class="empty">Nothing in this group.</div>`};
+      return `<div class="row"><span class="dot" style="background:${ACOL[x.c]}"></span><div class="t"><div>${esc(x.a)}${x.rag?` <b class="tg tg-${x.rag}">${x.rag==="green"?"Green":x.rag==="amber"?"Amber":"Red"}</b>`:""}</div><small style="font-family:var(--f-body);font-size:13px">${esc(x.s)}</small></div><div class="d">${when}</div></div>`}).join("")}</div>`:`<div class="empty">Nothing in this group.</div>`};
   P.querySelectorAll("#achips .chip").forEach(b=>b.onclick=()=>{ui.af=b.dataset.v;P.querySelectorAll("#achips .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
   draw();
 }
@@ -431,6 +440,20 @@ function tabApprovals(p){
 /* ================= WEEKLY WORK UPDATES — add each new week at the top =================
    points: t = what happened, next = what follows next week (optional) */
 const WEEKS = [
+  { id:"nov-w4", label:"Nov 4th week", range:"22 – 28 Nov 2026", sub:"Approvals status and targets",
+    projects:[
+      { p:"edge", name:"EDGE", points:[
+        {src:"Approvals", tag:"amber", t:"RERA application", when:"Est. 5 Dec", next:"Estimated date"} ]},
+      { p:"s73", name:"S73", points:[
+        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"} ]},
+      { p:"m82", name:"M82", points:[
+        {src:"Approvals", tag:"green", t:"EC application", when:"Est. 10 Dec", next:"Estimated date"},
+        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"} ]},
+      { p:null, name:"MDP25", points:[
+        {src:"Targets", t:"EC filing and revenue clearance", when:"15 Jan 2027", next:"Target date"} ]},
+      { p:null, name:"K30", points:[
+        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"} ]}
+    ]},
   { id:"nov-w2", label:"Nov 2nd week", range:"8 – 14 Nov 2026", sub:"Updates of this week",
     projects:[
       { p:"m82", name:"M82", points:[
@@ -503,7 +526,12 @@ const UPDATES = [
   {p:"the-woods", dt:"2026-11-08", end:"2026-11-15", s:"upcoming", t:"iBrain office closed for Diwali", by:"iBrain", note:"No 3D work in this week"},
   {p:"the-woods", dt:"2026-11-07", s:"ongoing", stage:"Under review", t:"Plot 30 villa draft render view", by:"iBrain", note:"Draft renders done and under review. Feedback given; meeting with iBrain coming up"},
   {p:"the-woods", dt:"2026-11-02", s:"ongoing", stage:"Under review", t:"West facing villa 3D model", by:"iBrain", note:"Draft renders done and under review. Feedback given; meeting with iBrain coming up"},
-  {p:"edge", dt:"2026-12-31", s:"upcoming", t:"RERA registration", by:"Approvals"},
+  {p:"edge", dt:"2026-12-05", s:"upcoming", t:"RERA application (amber)", by:"Approvals", note:"Estimated date"},
+  {p:"m82", dt:"2026-12-10", s:"upcoming", t:"EC application (green)", by:"Approvals", note:"Estimated date"},
+  {p:"MDP25", dt:"2027-01-15", s:"upcoming", t:"EC filing and revenue clearance", by:"Approvals", note:"Target"},
+  {p:"K30", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
+  {p:"s73", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
+  {p:"m82", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
   {p:"edge", dt:"2026-11-10", s:"done", t:"HMDA building permission: final proceeding letter received", by:"Approvals"},
   {p:"konak", dt:"2026-11-07", s:"done", t:"Environmental Clearance amendment for additional extent", by:"Approvals", note:"Done, waiting to receive the copy"},
   {p:"konak", dt:"2026-11-14", s:"upcoming", t:"Fire NOC", by:"Approvals", note:"Application submitted on 9 Nov"},
@@ -566,7 +594,7 @@ function viewUpdates(){
       const groups=[...new Set(x.points.map(q=>q.src||""))].sort((a,b)=>(a?1:0)-(b?1:0));
       return `<section class="wkcard">
       <div class="wkt">${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:`<a>${esc(x.name)}</a>`}<span class="count">${x.points.length} ${x.points.length>1?"updates":"update"}</span></div>
-      ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src"><b class="tg tg-${q.tag}">${q.tag==="done"?"Completed":"Pending"}</b></span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
+      ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src"><b class="tg tg-${q.tag}">${({done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"})[q.tag]}</b></span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
     </section>`}).join("")}</div>
     <section id="tracker" style="display:grid;gap:16px;margin-top:18px"></section>
     <p class="hint">Send each week's updates in the chat and they'll be added as a new week.</p></div>`;
