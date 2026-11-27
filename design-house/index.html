@@ -187,6 +187,21 @@ input[type=search]{border-radius:12px;box-shadow:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg-green{color:#4ade80}:root:not([data-theme="light"]) .tg-amber{color:#fbbf24}}
 :root[data-theme="dark"] .tg-green{color:#4ade80}:root[data-theme="dark"] .tg-amber{color:#fbbf24}
 .wksub{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}
+.prevwk{background:var(--paper);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);overflow:hidden}
+.prevwk summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px}
+.prevwk summary::-webkit-details-marker{display:none}
+.prevwk summary>span:first-child{display:grid;gap:2px}
+.prevwk summary b{font-size:19px;letter-spacing:-.01em}
+.prevwk summary small{color:var(--muted);font-size:13px}
+.prevwk summary::after{content:"Show";color:var(--info);font-weight:500;font-size:14px}
+.prevwk[open] summary::after{content:"Hide"}
+.prevwk summary .count{margin-left:auto}
+.prevbody{padding:4px 20px 18px;display:grid;gap:16px;border-top:1px solid var(--line)}
+.prevproj h4{margin:12px 0 6px;font-size:16px}
+.prevproj h4 a{text-decoration:none}
+.prevproj ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}
+.psrc{color:var(--muted);font-weight:500}
+.pnx{color:var(--info)}
 .nxt{margin-top:5px;font-size:13px;color:var(--info);font-weight:500}
 .nxt i{font-style:normal;color:var(--muted);font-weight:400}
 </style>
@@ -493,6 +508,65 @@ const WEEKS = [
         {t:"Enough exercises received from RDA, plus design and in-house inputs. A consolidated review and revision is being prepared, and the final revision will follow from it"} ]},
       { p:null, name:"New villas", points:[
         {t:"More plan options, in-house and outsourced", when:"Next", next:"Options to be presented"} ]}
+    ]},
+  { id:"nov-w2", label:"Nov 2nd week", range:"8 – 14 Nov 2026", sub:"Updates of this week",
+    projects:[
+      { p:"m82", name:"M82", points:[
+        {t:"Final plans review scheduled with Ar. Kalyan (Studio Infinite)", when:"Fri 13 Nov", next:"Final plans review"},
+        {t:"Enough exercises received from RDA, plus design and in-house inputs. A consolidated review and revision is being prepared, and the final revision will follow from it"} ]},
+      { p:"utf", name:"UTF", points:[
+        {t:"CRM, Civil, Design and Founders' Office: a few decisions made on practical issues in coordination and communication"},
+        {t:"Design: number of revisions, stage-wise plans and slot system implementation"},
+        {t:"Civil: number of construction stages, stage-wise revision acceptance and dependencies"},
+        {t:"CRM: current 60+ units with commitments given by sales; a few villa plans initiated before registration"},
+        {t:"Discussed with Jaipal sir; based on the inputs, move forward and complete construction for Ravikanth sir's villas as well. Meeting held with Ar. Charan, Navaz, Sunil, Saritha and Phani sir; plan ready", when:"Mon 16 Nov", next:"Conclude in Monday's meeting, then final call with management"},
+        {src:"OPEN SKY VR", tag:"done", t:"Review meeting held with the OpenSky team; Marketing and Design feedback shared. Improvements asked for: VR navigation, UI functionality, 360° views, architectural layouts, renders, amenity tagging, inventory integration, project branding and Sell.Do CRM integration"},
+        {src:"OPEN SKY VR", t:"No change since last week: Villas 69, 70 and 33 digital twins are done. Still open: four amenity buildings (~3.8 acres), aerial/skywalk, 60 unsold plots and the Fatehpur Bridge to gate route"},
+        {src:"OPEN SKY VR", tag:"pending", t:"Awaiting OpenSky's implementation approach and completion timeline. The dated, item-wise plan asked for last week is still not received", when:"Awaiting", next:"Approach and timeline from OpenSky"} ]},
+      { p:"edge", name:"EDGE", points:[
+        {tag:"done", t:"Culvert design released. GFC will be submitted for all 4 points; one culvert to be constructed now"},
+        {t:"Club house: facade design 3D for the finalised concept, from the studio and Ar. Charan", when:"Today, 12 Nov", next:"3D to be shared"},
+        {tag:"pending", t:"Landscape consultant to be onboarded to confirm external services; some dependencies fall on this"} ]},
+      { p:"konak", name:"KONAK", points:[
+        {t:"Club house: meeting done with consultants; most budgets received, final budgets being worked on", when:"Fri 13 Nov", next:"Confirmation meeting with management"},
+        {src:"OPEN SKY VR", tag:"done", t:"Review meeting held with the OpenSky team; Marketing and Design feedback shared. Improvements asked for: VR navigation, UI functionality, 360° views, architectural layouts, renders, amenity tagging, inventory integration, project branding and Sell.Do CRM integration"},
+        {src:"OPEN SKY VR", t:"New this week: KONAK is now part of the VR review. It was not in last week's scope review"},
+        {src:"OPEN SKY VR", tag:"pending", t:"Awaiting OpenSky's implementation approach and completion timeline. The dated, item-wise plan asked for last week is still not received", when:"Awaiting", next:"Approach and timeline from OpenSky"} ]},
+      { p:"bitc", name:"BITC", points:[
+        {t:"13 prototype flats: 3D confirmation mood board", when:"Sat 14 Nov", next:"Mood board presentation; renders from in-house 3D (Bharath) within 30 days after, to be integrated into the website"} ]},
+      { p:"uta", name:"UTA · Urban Trilla Apartments", points:[
+        {src:"OPEN SKY VR", tag:"done", t:"Review meeting held with the OpenSky team; Marketing and Design feedback shared. Improvements asked for: VR navigation, UI functionality, 360° views, architectural layouts, renders, amenity tagging, inventory integration, project branding and Sell.Do CRM integration"},
+        {src:"OPEN SKY VR", t:"No change since last week: nothing completed yet. All apartment, balcony, landscape, clubhouse, aerial/skywalk and 3D availability work is still open"},
+        {src:"OPEN SKY VR", tag:"pending", t:"Awaiting OpenSky's implementation approach and completion timeline. The dated, item-wise plan asked for last week is still not received", when:"Awaiting", next:"Approach and timeline from OpenSky"} ]},
+      { p:"iqon-west", name:"IQON WEST", points:[
+        {src:"OPEN SKY VR", tag:"done", t:"Review meeting held with the OpenSky team; Marketing and Design feedback shared. Improvements asked for: VR navigation, UI functionality, 360° views, architectural layouts, renders, amenity tagging, inventory integration, project branding and Sell.Do CRM integration"},
+        {src:"OPEN SKY VR", t:"No change since last week: Villa 8 night capture is done. Still open: Villas 15 & 19 views, aerial/skywalk, route extension and villa availability in the master layouts"},
+        {src:"OPEN SKY VR", tag:"pending", t:"Awaiting OpenSky's implementation approach and completion timeline. The dated, item-wise plan asked for last week is still not received", when:"Awaiting", next:"Approach and timeline from OpenSky"} ]},
+      { p:null, name:"New villas", points:[
+        {t:"More plan options, in-house and outsourced", when:"Next week", next:"Options to be presented"} ]}
+    ]},
+  { id:"nov-w1", label:"Nov 1st week", range:"1 – 7 Nov 2026", sub:"Major updates from last week (Oct 5th week)",
+    projects:[
+      { p:"edge", name:"EDGE", points:[
+        {t:"Club house footing details received"},
+        {t:"Compound wall demarcation started", next:"Work commences"},
+        {t:"Culvert 1 connecting Phase 1 & 2: schematic drawing done and sent for approval", next:"Release after levels are concluded"},
+        {t:"Villa structural schematic done (Zone 2)", next:"Villa structural drawings expected"},
+        {t:"Borewells: 1 successful at the labour camp (1\" yield) and 1 successful at the club house (2\" yield)"} ]},
+      { p:"konak", name:"KONAK-2", points:[
+        {t:"2 borewells drilled, 700 ft and 600 ft: one in the canal buffer area (2\" yield) and one next to the STP underground area (2\" yield)"} ]},
+      { p:"iqon-west", name:"IQON WEST", points:[
+        {t:"STP and HT yard concluded in the same location: Phase-1 south-east tot-lot portion"},
+        {src:"OPEN SKY VR", tag:"done", t:"Villa 8 furnished model villa (267 sq.yd / 3,425 sq.ft) captured after dark"},
+        {src:"OPEN SKY VR", tag:"pending", t:"Balcony, entrance and terrace views for Villas 15 and 19; new aerial/skywalk flight with the 10 vantage points from the Konak flight; route extension from Fatehpur Bridge to the project gate, joined to the Konak route; villa availability in the master layouts", next:"Vendor to share a dated, item-wise completion plan"} ]},
+      { p:"utf", name:"UTF · Urban Trilla Farms", points:[
+        {src:"OPEN SKY VR", tag:"done", t:"Digital twins for Villas 69, 70 (MD's villa) and 33: interiors and exteriors, day and night"},
+        {src:"OPEN SKY VR", tag:"pending", t:"Four amenity buildings and open amenities across about 3.8 acres; new aerial/skywalk flight and the 10 Konak vantage points; coverage of the 60 unsold plots; final route leg from Fatehpur Bridge to the project gate", next:"Vendor to share a dated, item-wise completion plan"} ]},
+      { p:"uta", name:"UTA · Urban Trilla Apartments", points:[
+        {src:"OPEN SKY VR", tag:"pending", t:"Nothing completed yet. Pending: day and night balcony scans for Flats A404, A503 and B701, and every balcony and sit-out of the 6 unsold flats"},
+        {src:"OPEN SKY VR", tag:"pending", t:"Master layout and landscape: lawns, courts, courtyards, amphitheatre, track, gardens and grand entrance"},
+        {src:"OPEN SKY VR", tag:"pending", t:"Clubhouse: banquet hall, gym, mini theatre, indoor games and terrace infinity pool"},
+        {src:"OPEN SKY VR", tag:"pending", t:"New aerial/skywalk flight with the 10 Konak vantage points; complete 3D model showing flat availability", next:"Vendor to share a dated, item-wise completion plan"} ]}
     ]}
 ];
 /* Running list of dated items — s: "done" | "ongoing" | "upcoming" */
@@ -563,12 +637,11 @@ function packCards(){
 }
 let packT; window.addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(()=>{const g=$("#wkgrid");if(g&&g.dataset.n!==String(g.clientWidth>=900?3:g.clientWidth>=600?2:1)){g.dataset.n="";packCards()}},150)});
 function viewUpdates(){
-  if(!ui.wk||!WEEKS.some(w=>w.id===ui.wk)) ui.wk=WEEKS[0].id;
-  const W=WEEKS.find(w=>w.id===ui.wk);
+  const W=WEEKS[0], PREV=WEEKS.slice(1);
+  const tagLab={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"};
   const nPts=W.projects.reduce((s,x)=>s+x.points.length,0), nNext=W.projects.reduce((s,x)=>s+x.points.filter(q=>q.next).length,0);
   $("#view").innerHTML=`<div style="display:grid;gap:20px">
     <div class="ph"><h2>Work updates</h2><div class="loc">Weekly site and design updates</div></div>
-    ${WEEKS.length>1?`<div class="chips" id="wks">${WEEKS.map(w=>`<button class="chip" data-v="${w.id}" aria-pressed="${w.id===ui.wk}">${esc(w.label)}</button>`).join("")}</div>`:""}
     <section class="wkhead"><div><div class="eyebrow">${esc(W.range)}</div><h3>${esc(W.label)}</h3>${W.sub?`<p class="hint">${esc(W.sub)}</p>`:""}</div>
       <div class="big" style="gap:8px 22px"><div><b>${nPts}</b> <span>updates</span></div><div><b style="color:var(--info)">${nNext}</b> <span>follow-ups</span></div><div><b>${W.projects.length}</b> <span>projects</span></div></div></section>
     <div class="wkgrid" id="wkgrid">${sortProj(W.projects).map(x=>{
@@ -577,10 +650,11 @@ function viewUpdates(){
       <div class="wkt">${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:`<a>${esc(x.name)}</a>`}<span class="count">${x.points.length} ${x.points.length>1?"updates":"update"}</span></div>
       ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src"><b class="tg tg-${q.tag}">${({done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"})[q.tag]}</b></span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
     </section>`}).join("")}</div>
+    ${PREV.map(w=>`<details class="prevwk" open><summary><span><span class="eyebrow">${esc(w.range)}</span><b>${esc(w.label)}</b>${w.sub?`<small>${esc(w.sub)}</small>`:""}</span><span class="count">${w.projects.reduce((s,x)=>s+x.points.length,0)} updates</span></summary>
+      <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?`<b class="tg tg-${q.tag}">${tagLab[q.tag]}</b> `:""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}</div></details>`).join("")}
     <section id="tracker" style="display:grid;gap:16px;margin-top:18px"></section>
     <p class="hint">Send each week's updates in the chat and they'll be added as a new week.</p></div>`;
   renderTracker();
-  document.querySelectorAll("#wks .chip").forEach(b=>b.onclick=()=>{ui.wk=b.dataset.v;viewUpdates()});
   packCards();
 }
 
