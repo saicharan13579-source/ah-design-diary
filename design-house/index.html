@@ -194,9 +194,11 @@ input[type=search]{border-radius:12px;box-shadow:none}
 .prevwk summary b{font-size:19px;letter-spacing:-.01em}
 .prevwk summary small{color:var(--muted);font-size:13px}
 .prevwk summary::after{content:"Show";color:var(--info);font-weight:500;font-size:14px}
-.prevwk[open] summary::after{content:"Hide"}
+.prevwk[open] > summary::after{content:"Hide"}
 .prevwk summary .count{margin-left:auto}
 .prevbody{padding:4px 20px 18px;display:grid;gap:16px;border-top:1px solid var(--line)}
+.kids{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.prevwk.sub{box-shadow:none;background:var(--track)}
 .prevproj h4{margin:12px 0 6px;font-size:16px}
 .prevproj h4 a{text-decoration:none}
 .prevproj ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}
@@ -532,7 +534,7 @@ const WEEKS = [
       { p:null, name:"New villas", points:[
         {t:"More plan options, in-house and outsourced", when:"Next", next:"Options to be presented"} ]}
     ]},
-  { id:"nov-w2", label:"Nov 2nd week", range:"8 – 14 Nov 2026", sub:"Updates of this week",
+  { id:"nov-w2", in:"nov-w3", label:"Nov 2nd week", range:"8 – 14 Nov 2026", sub:"Updates of this week",
     projects:[
       { p:"m82", name:"M82", points:[
         {t:"Final plans review scheduled with Ar. Kalyan (Studio Infinite)", when:"Fri 13 Nov", next:"Final plans review"},
@@ -568,7 +570,7 @@ const WEEKS = [
       { p:null, name:"New villas", points:[
         {t:"More plan options, in-house and outsourced", when:"Next week", next:"Options to be presented"} ]}
     ]},
-  { id:"nov-w1", label:"Nov 1st week", range:"1 – 7 Nov 2026", sub:"Major updates from last week (Oct 5th week)",
+  { id:"nov-w1", in:"nov-w3", label:"Nov 1st week", range:"1 – 7 Nov 2026", sub:"Major updates from last week (Oct 5th week)",
     projects:[
       { p:"edge", name:"EDGE", points:[
         {t:"Club house footing details received"},
@@ -666,8 +668,15 @@ function packCards(){
   cards.forEach(c=>{const h=cols.map(x=>x.offsetHeight);cols[h.indexOf(Math.min(...h))].appendChild(c)});
 }
 let packT; window.addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(()=>{const g=$("#wkgrid");if(g&&g.dataset.n!==String(g.clientWidth>=900?3:g.clientWidth>=600?2:1)){g.dataset.n="";packCards()}},150)});
+const TAGLAB={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"};
+function weekBlock(w,open){
+  const kids=WEEKS.filter(k=>k.in===w.id);
+  return `<details class="prevwk${open?"":" sub"}"${open?" open":""}><summary><span><span class="eyebrow">${esc(w.range)}</span><b>${esc(w.label)}</b>${w.sub?`<small>${esc(w.sub)}</small>`:""}</span><span class="count">${w.projects.reduce((s,x)=>s+x.points.length,0)} updates</span></summary>
+    <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?`<b class="tg tg-${q.tag}">${TAGLAB[q.tag]}</b> `:""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}
+    ${kids.length?`<div class="kids"><div class="eyebrow">Earlier weeks combined here</div>${kids.map(k=>weekBlock(k,false)).join("")}</div>`:""}</div></details>`;
+}
 function viewUpdates(){
-  const W=WEEKS[0], PREV=WEEKS.slice(1);
+  const W=WEEKS[0], PREV=WEEKS.slice(1).filter(w=>!w.in);
   const tagLab={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"};
   const nPts=W.projects.reduce((s,x)=>s+x.points.length,0), nNext=W.projects.reduce((s,x)=>s+x.points.filter(q=>q.next).length,0);
   $("#view").innerHTML=`<div style="display:grid;gap:20px">
@@ -680,8 +689,7 @@ function viewUpdates(){
       <div class="wkt">${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:`<a>${esc(x.name)}</a>`}<span class="count">${x.points.length} ${x.points.length>1?"updates":"update"}</span></div>
       ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src"><b class="tg tg-${q.tag}">${({done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"})[q.tag]}</b></span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
     </section>`}).join("")}</div>
-    ${PREV.map(w=>`<details class="prevwk" open><summary><span><span class="eyebrow">${esc(w.range)}</span><b>${esc(w.label)}</b>${w.sub?`<small>${esc(w.sub)}</small>`:""}</span><span class="count">${w.projects.reduce((s,x)=>s+x.points.length,0)} updates</span></summary>
-      <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?`<b class="tg tg-${q.tag}">${tagLab[q.tag]}</b> `:""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}</div></details>`).join("")}
+    ${PREV.map(w=>weekBlock(w,true)).join("")}
     <section id="tracker" style="display:grid;gap:16px;margin-top:18px"></section>
     <p class="hint">Send each week's updates in the chat and they'll be added as a new week.</p></div>`;
   renderTracker();
