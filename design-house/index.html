@@ -455,19 +455,42 @@ function tabApprovals(p){
 /* ================= WEEKLY WORK UPDATES — add each new week at the top =================
    points: t = what happened, next = what follows next week (optional) */
 const WEEKS = [
-  { id:"nov-w4", label:"Nov 4th week", range:"22 – 28 Nov 2026", sub:"Approvals status and targets",
+  { id:"nov-w4", label:"Nov 4th week", range:"22 – 28 Nov 2026", sub:"Approvals, designs, presentations, 3D, digital and interiors status",
     projects:[
+      { p:"konak", name:"KONAK", points:[
+        {src:"Digital integrations", tag:"amber", t:"Model building almost done; walkthrough to follow", when:"Est. Dec 2nd week", next:"Walkthrough"},
+        {src:"Interiors", tag:"done", t:"Club house renders concluded"},
+        {src:"Interiors", tag:"amber", t:"Club house BOQ under review; estimates under process"} ]},
+      { p:"utf", name:"UTF", points:[
+        {src:"Digital integrations", tag:"pending", t:"Pending: four amenity buildings (~3.8 acres), aerial/skywalk with the 10 vantage points, 60 unsold plots and the Fatehpur Bridge to gate route; plus VR navigation, UI, 360° views, amenity tagging, inventory and Sell.Do CRM integration", when:"Est. date", next:"To be confirmed by OpenSky"} ]},
       { p:"edge", name:"EDGE", points:[
-        {src:"Approvals", tag:"amber", t:"RERA application", when:"Est. 5 Dec", next:"Estimated date"} ]},
+        {src:"Approvals", tag:"amber", t:"RERA application", when:"Est. 5 Dec", next:"Estimated date"},
+        {src:"Presentation, concept & storyline", tag:"amber", t:"Layout presentation", when:"Est.", next:"Date to be confirmed"} ]},
+      { p:"experience-centre", name:"Experience Centre", points:[
+        {src:"Interiors", tag:"amber", t:"BOQ and materials under process"},
+        {src:"Interiors", tag:"red", t:"Execution consultants under process"} ]},
+      { p:"bitc", name:"BITC", points:[
+        {src:"3D renders", tag:"amber", t:"16 prototype renders", when:"Est. Dec last week", next:"Renders"} ]},
+      { p:"the-woods", name:"The Woods", points:[
+        {src:"3D renders", tag:"amber", t:"Model building almost done; renders to follow", when:"Est. Dec 2nd week", next:"Renders"} ]},
       { p:"s73", name:"S73", points:[
-        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"} ]},
+        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
+        {src:"Designs & conceptual", tag:"green", t:"Floor plans", when:"Est. Dec 2nd week", next:"Floor plans"} ]},
       { p:"m82", name:"M82", points:[
         {src:"Approvals", tag:"green", t:"EC application", when:"Est. 10 Dec", next:"Estimated date"},
-        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"} ]},
+        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
+        {src:"Designs & conceptual", tag:"red", t:"Floor plans conclusion", when:"Est. Dec 1st week", next:"Floor plans concluded"},
+        {src:"Presentation, concept & storyline", tag:"amber", t:"Detail model", when:"Est.", next:"Date to be confirmed"} ]},
+      { p:"uta", name:"UTA · Urban Trilla Apartments", points:[
+        {src:"Digital integrations", tag:"pending", t:"Pending: balcony scans (A404, A503, B701 and the 6 unsold flats), master layout and landscape, clubhouse and terrace pool, aerial/skywalk, and 3D model with flat availability", when:"Est. date", next:"To be confirmed by OpenSky"} ]},
+      { p:"iqon-west", name:"IQON WEST", points:[
+        {src:"Digital integrations", tag:"pending", t:"Pending: Villas 15 & 19 balcony, entrance and terrace views; aerial/skywalk; Fatehpur Bridge to gate route joined to the Konak route; villa availability in the master layouts", when:"Est. date", next:"To be confirmed by OpenSky"} ]},
       { p:null, name:"MDP25", points:[
-        {src:"Targets", t:"EC filing and revenue clearance", when:"15 Jan 2027", next:"Target date"} ]},
+        {src:"Targets", t:"EC filing and revenue clearance", when:"15 Jan 2027", next:"Target date"},
+        {src:"Designs & conceptual", tag:"amber", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]},
       { p:null, name:"K30", points:[
-        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"} ]}
+        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
+        {src:"Designs & conceptual", tag:"amber", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]}
     ]},
   { id:"nov-w3", label:"Nov 3rd week", range:"15 – 21 Nov 2026", sub:"Combined update from Nov 1st and 2nd weeks",
     projects:[
@@ -571,6 +594,13 @@ const WEEKS = [
 ];
 /* Running list of dated items — s: "done" | "ongoing" | "upcoming" */
 const UPDATES = [
+  {p:"m82", dt:"2026-12-07", s:"upcoming", t:"Floor plans conclusion (red)", by:"Design team", note:"Estimated Dec 1st week"},
+  {p:"MDP25", dt:"2026-12-07", s:"upcoming", t:"Floor plans (amber)", by:"Design team", note:"Estimated Dec 1st week"},
+  {p:"K30", dt:"2026-12-07", s:"upcoming", t:"Floor plans (amber)", by:"Design team", note:"Estimated Dec 1st week"},
+  {p:"s73", dt:"2026-12-14", s:"upcoming", t:"Floor plans (green)", by:"Design team", note:"Estimated Dec 2nd week"},
+  {p:"the-woods", dt:"2026-12-14", s:"upcoming", t:"3D renders (amber)", by:"iBrain", note:"Model almost done; estimated Dec 2nd week"},
+  {p:"konak", dt:"2026-12-14", s:"upcoming", t:"Walkthrough (amber)", by:"OpenSky VR", note:"Model almost done; estimated Dec 2nd week"},
+  {p:"bitc", dt:"2026-12-31", s:"upcoming", t:"16 prototype renders (amber)", by:"In-house 3D", note:"Estimated Dec last week"},
   {p:"edge", dt:"2026-11-12", s:"upcoming", t:"Club house facade design 3D for the finalised concept", by:"Studio and Ar. Charan"},
   {p:"m82", dt:"2026-11-13", s:"upcoming", t:"Final plans review with Ar. Kalyan (Studio Infinite)", by:"Design team"},
   {p:"konak", dt:"2026-11-13", s:"upcoming", t:"Club house final budgets: confirmation meeting with management", by:"Design team"},
