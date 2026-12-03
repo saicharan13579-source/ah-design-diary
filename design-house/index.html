@@ -205,6 +205,11 @@ input[type=search]{border-radius:12px;box-shadow:none}
 .psrc{color:var(--muted);font-weight:500}
 .pnx{color:var(--info)}
 .nxt.red,.nxt.red i,.pnx.red{color:var(--warn);font-weight:600}
+.ragbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.ragbar .seg button{padding:6px 14px;font-size:13px}
+.raglegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--muted)}
+.raglegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px}
+.tg[title]{cursor:help}
 .nxt{margin-top:5px;font-size:13px;color:var(--info);font-weight:500}
 .nxt i{font-style:normal;color:var(--muted);font-weight:400}
 </style>
@@ -245,8 +250,8 @@ const PROJECTS = [
       {a:"HMDA Building Permission", s:"Under process", dt:"2026-12-31", target:true}] },
   { id:"m82", name:"M82",
     approvals:[
-      {a:"EC Application", s:"Estimated 10 Dec 2026", dt:"2026-12-10", target:true, c:"progress", rag:"green"},
-      {a:"EC Filing", s:"Target 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending"}] },
+      {a:"EC Application", s:"Estimated 10 Dec 2026", dt:"2026-12-10", target:true, c:"progress", start:"2026-11-27"},
+      {a:"EC Filing", s:"Target 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending", start:"2026-11-27"}] },
   { id:"iqon-west", name:"IQON WEST" },
   { id:"edge", name:"EDGE", full:"Edge Villas", location:"Shankarpally, Hyderabad", drawings: EDGE.drawings, team: EDGE.appointments,
     approvals:[
@@ -259,11 +264,11 @@ const PROJECTS = [
       {a:"Environmental Clearance", s:"Received. Amendment submitted for additional extent.", dt:"2026-11-26", target:true},
       {a:"PCB NOC", s:"Received. Amendment pending for additional extent.", dt:"2026-12-26", target:true},
       {a:"HMDA Building Permission", s:"Approved. Final proceeding letter received.", dt:"2026-11-10"},
-      {a:"RERA Application", s:"Estimated 5 Dec 2026", dt:"2026-12-05", target:true, c:"progress", rag:"amber"}] },
+      {a:"RERA Application", s:"Estimated 5 Dec 2026", dt:"2026-12-05", target:true, c:"progress", start:"2026-11-27"}] },
   { id:"bitc", name:"BITC", full:"Breeze in the Courtyard", location:"Kondakal, Mokila",
     drawings: BITC.drawings, team: BITC.appointments },
   { id:"s73", name:"S73",
-    approvals:[ {a:"EC Filing", s:"Target 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending"}] },
+    approvals:[ {a:"EC Filing", s:"Target 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending", start:"2026-11-27"}] },
   { id:"uta", name:"UTA" },
   { id:"experience-centre", name:"Experience Centre", location:"Mokila", drawings: EC.drawings, team: EC.appointments },
   { id:"the-woods", name:"The Woods", location:"Keesaragutta, Bommalaramaram",
@@ -279,10 +284,50 @@ const PROJECTS = [
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const TODAY = new Date().toISOString().slice(0,10), CUR = TODAY.slice(0,7);
+const TODAY = (()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})(), CUR = TODAY.slice(0,7);
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v||"");
 const fmt = v => isDate(v) ? `${+v.slice(8)} ${MON[+v.slice(5,7)-1]} ${v.slice(0,4)}` : (v||"No date");
+/* ================= TIMELINE COLOUR (RAG) RULES =================
+   Every dated task has a start (the day it was uploaded) and a due date.
+   Percentage rule: Elapsed % = elapsed days / total allocated days x 100
+     Green 0–33.33% · Amber >33.33–66.66% · Red >66.66% (and anything past due)
+   Fixed-day rule: based on days elapsed since upload
+     Green up to FIXED.green days · Amber up to FIXED.amber days · Red after that (and anything past due)
+   Colours are worked out from today's date every time the page opens. */
+const RAG_PCT = { green:33.33, amber:66.66 };
+const RAG_FIXED = { green:7, amber:14 };
+let RAG_MODE = "percent";
+try { RAG_MODE = localStorage.getItem("adh-rag-mode") || "percent"; } catch(e) {}
+const dayDiff = (a,b) => Math.round((Date.parse(b+"T00:00:00Z") - Date.parse(a+"T00:00:00Z")) / 864e5);
+function ragOf(start, due){
+  if(!isDate(start) || !isDate(due)) return null;
+  const total = Math.max(1, dayDiff(start, due)), el = Math.max(0, dayDiff(start, TODAY)), left = dayDiff(TODAY, due);
+  const pct = el / total * 100;
+  let c;
+  if(left < 0) c = "red";
+  else if(RAG_MODE === "fixed") c = el <= RAG_FIXED.green ? "green" : el <= RAG_FIXED.amber ? "amber" : "red";
+  else c = pct <= RAG_PCT.green ? "green" : pct <= RAG_PCT.amber ? "amber" : "red";
+  return { c, pct: Math.round(pct), el, total, left, start, due };
+}
+const RAGCOL = { green:"#16a34a", amber:"#d97706", red:"var(--warn)" };
+const RAGLAB = { green:"Green", amber:"Amber", red:"Red" };
+const ragTip = r => r ? `${r.el} of ${r.total} days used (${r.pct}%) · uploaded ${fmt(r.start)} · due ${fmt(r.due)}${r.left<0?` · ${-r.left} days overdue`:""}` : "";
+const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?"Overdue":RAG_MODE==="fixed"?r.el+" days":r.pct+"%"}</b>` : "";
+function ragBar(){
+  return `<div class="ragbar"><span class="eyebrow">Colour rule</span>
+    <div class="seg" role="tablist">${[["percent","Timeline %"],["fixed","Fixed days"]].map(([k,l])=>`<button role="tab" data-rag="${k}" aria-selected="${RAG_MODE===k}">${l}</button>`).join("")}</div>
+    <span class="raglegend">${RAG_MODE==="fixed"
+      ? `<i style="background:${RAGCOL.green}"></i>Up to ${RAG_FIXED.green} days since upload <i style="background:${RAGCOL.amber}"></i>${RAG_FIXED.green+1}–${RAG_FIXED.amber} days <i style="background:${RAGCOL.red}"></i>Over ${RAG_FIXED.amber} days or overdue`
+      : `<i style="background:${RAGCOL.green}"></i>0–33.33% of time used <i style="background:${RAGCOL.amber}"></i>33.34–66.66% <i style="background:${RAGCOL.red}"></i>Over 66.66% or overdue`}</span></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rag]"); if(!b) return;
+  RAG_MODE = b.dataset.rag; try { localStorage.setItem("adh-rag-mode", RAG_MODE); } catch(err) {}
+  const y = window.scrollY; route(); window.scrollTo(0, y);
+});
+// refresh colours when the date changes while the page is open
+(()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,5);setTimeout(()=>location.reload(),m-n)})();
 const LAB = {rel:"Released", late:"Past GFC date", client:"Pending from client", due:"Not released"};
 const COL = {rel:"var(--accent)", late:"var(--warn)", client:"var(--warn)", due:"var(--due)"};
 const ON = a => /on board/i.test(a.s);
@@ -305,6 +350,7 @@ function acat(x){
   if(/amendment|awaited|balance|process/i.test(x.s)) return "progress";
   return "done";
 }
+const APPROVALS_START="2026-10-28"; // EDGE and KONAK approval lists were uploaded on 28 Oct
 const ALAB={done:"Done",progress:"In progress",pending:"Not started"};
 const ACOL={done:"var(--accent)",progress:"var(--info)",pending:"var(--warn)"};
 PROJECTS.forEach(p => { p.drawings ??= []; p.team ??= []; p.approvals ??= []; p.drawings.forEach(d => d.c = d.c || cat(d)); p.approvals.forEach(x => x.c = x.c || acat(x)); });
@@ -427,6 +473,7 @@ function viewApprovals(){
   if(!ui.ap||!AP.some(p=>p.id===ui.ap)) ui.ap=AP[0]?.id;
   $("#view").innerHTML=`<div style="display:grid;gap:22px">
     <div class="ph"><h2>Approvals</h2><div class="loc">Permissions and clearances for each project</div></div>
+    ${ragBar()}
     ${AP.length?`<div class="chips" id="pchips">${AP.map(p=>`<button class="chip" data-v="${p.id}" aria-pressed="${ui.ap===p.id}">${esc(p.name)}<small>${p.approvals.filter(x=>x.c==="done").length}/${p.approvals.length}</small></button>`).join("")}</div>
     <h3 id="aptitle" style="font-family:var(--f-display);font-size:24px;margin:0"></h3>
     <div class="panel" id="panel"></div>`:`<div class="empty">No approvals added yet.</div>`}</div>`;
@@ -450,7 +497,8 @@ function tabApprovals(p){
   const draw=()=>{const L=A.filter(x=>ui.af==="all"||x.c===ui.af);
     $("#alist").innerHTML=L.length?`<div class="list">${L.map(x=>{
       let when="";if(isDate(x.dt)){if(x.target&&x.c!=="done"){const d=days(x.dt);when=`Target ${fmt(x.dt)}<small style="${d<0?"color:var(--warn)":""}">${d<0?Math.abs(d)+" days overdue":d===0?"Today":d+" days left"}</small>`}else when=`${fmt(x.dt)}<small>${ALAB[x.c]}</small>`}else when=`–<small>${ALAB[x.c]}</small>`;
-      return `<div class="row"><span class="dot" style="background:${ACOL[x.c]}"></span><div class="t"><div>${esc(x.a)}${x.rag?` <b class="tg tg-${x.rag}">${x.rag==="green"?"Green":x.rag==="amber"?"Amber":"Red"}</b>`:""}</div><small style="font-family:var(--f-body);font-size:13px">${esc(x.s)}</small></div><div class="d">${when}</div></div>`}).join("")}</div>`:`<div class="empty">Nothing in this group.</div>`};
+      const rr=x.c!=="done"&&x.target?ragOf(x.start||APPROVALS_START,x.dt):null;
+      return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:ACOL[x.c]}"></span><div class="t"><div>${esc(x.a)} ${x.c!=="done"&&x.target?ragChip(ragOf(x.start||APPROVALS_START,x.dt)):""}</div><small style="font-family:var(--f-body);font-size:13px">${esc(x.s)}</small></div><div class="d">${when}</div></div>`}).join("")}</div>`:`<div class="empty">Nothing in this group.</div>`};
   P.querySelectorAll("#achips .chip").forEach(b=>b.onclick=()=>{ui.af=b.dataset.v;P.querySelectorAll("#achips .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
   draw();
 }
@@ -458,42 +506,42 @@ function tabApprovals(p){
 /* ================= WEEKLY WORK UPDATES — add each new week at the top =================
    points: t = what happened, next = what follows next week (optional) */
 const WEEKS = [
-  { id:"nov-w4", label:"Nov 4th week", range:"22 – 28 Nov 2026", sub:"Approvals, designs, presentations, 3D, digital and interiors status",
+  { id:"nov-w4", added:"2026-11-27", label:"Nov 4th week", range:"22 – 28 Nov 2026", sub:"Approvals, designs, presentations, 3D, digital and interiors status",
     projects:[
       { p:"konak", name:"KONAK", points:[
-        {src:"Digital integrations", tag:"amber", t:"Model building almost done; walkthrough to follow", when:"Est. Dec 2nd week", next:"Walkthrough"},
+        {src:"Digital integrations", due:"2026-12-14", t:"Model building almost done; walkthrough to follow", when:"Est. Dec 2nd week", next:"Walkthrough"},
         {src:"Interiors", tag:"done", t:"Club house renders concluded"},
         {src:"Interiors", tag:"amber", t:"Club house BOQ under review; estimates under process"} ]},
       { p:"utf", name:"UTF", points:[
         {src:"Digital integrations", tag:"pending", t:"Pending: four amenity buildings (~3.8 acres), aerial/skywalk with the 10 vantage points, 60 unsold plots and the Fatehpur Bridge to gate route; plus VR navigation, UI, 360° views, amenity tagging, inventory and Sell.Do CRM integration"} ]},
       { p:"edge", name:"EDGE", points:[
-        {src:"Approvals", tag:"amber", t:"RERA application", when:"Est. 5 Dec", next:"Estimated date"},
+        {src:"Approvals", due:"2026-12-05", t:"RERA application", when:"Est. 5 Dec", next:"Estimated date"},
         {src:"Presentation, concept & storyline", tag:"amber", t:"Layout presentation", when:"Est.", next:"Date to be confirmed"} ]},
       { p:"experience-centre", name:"Experience Centre", points:[
         {src:"Interiors", tag:"amber", t:"BOQ and materials under process"},
         {src:"Interiors", tag:"red", t:"Execution consultants under process"} ]},
       { p:"bitc", name:"BITC", points:[
-        {src:"3D renders", tag:"amber", t:"16 prototype renders", when:"Est. Dec last week", next:"Renders"} ]},
+        {src:"3D renders", due:"2026-12-31", t:"16 prototype renders", when:"Est. Dec last week", next:"Renders"} ]},
       { p:"the-woods", name:"The Woods", points:[
-        {src:"3D renders", tag:"amber", t:"Model building almost done; renders to follow", when:"Est. Dec 2nd week", next:"Renders"} ]},
+        {src:"3D renders", due:"2026-12-14", t:"Model building almost done; renders to follow", when:"Est. Dec 2nd week", next:"Renders"} ]},
       { p:"s73", name:"S73", points:[
-        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
-        {src:"Designs & conceptual", tag:"green", t:"Floor plans", when:"Est. Dec 2nd week", next:"Floor plans"} ]},
+        {src:"Targets", due:"2027-01-15", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
+        {src:"Designs & conceptual", due:"2026-12-14", t:"Floor plans", when:"Est. Dec 2nd week", next:"Floor plans"} ]},
       { p:"m82", name:"M82", points:[
-        {src:"Approvals", tag:"green", t:"EC application", when:"Est. 10 Dec", next:"Estimated date"},
-        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
-        {src:"Designs & conceptual", tag:"red", t:"Floor plans conclusion", when:"Est. Dec 1st week", next:"Floor plans concluded"},
+        {src:"Approvals", due:"2026-12-10", t:"EC application", when:"Est. 10 Dec", next:"Estimated date"},
+        {src:"Targets", due:"2027-01-15", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
+        {src:"Designs & conceptual", due:"2026-12-07", t:"Floor plans conclusion", when:"Est. Dec 1st week", next:"Floor plans concluded"},
         {src:"Presentation, concept & storyline", tag:"amber", t:"Detail model", when:"Est.", next:"Date to be confirmed"} ]},
       { p:"uta", name:"UTA · Urban Trilla Apartments", points:[
         {src:"Digital integrations", tag:"pending", t:"Pending: balcony scans (A404, A503, B701 and the 6 unsold flats), master layout and landscape, clubhouse and terrace pool, aerial/skywalk, and 3D model with flat availability"} ]},
       { p:"iqon-west", name:"IQON WEST", points:[
         {src:"Digital integrations", tag:"pending", t:"Pending: Villas 15 & 19 balcony, entrance and terrace views; aerial/skywalk; Fatehpur Bridge to gate route joined to the Konak route; villa availability in the master layouts"} ]},
       { p:null, name:"MDP25", points:[
-        {src:"Targets", t:"EC filing and revenue clearance", when:"15 Jan 2027", next:"Target date"},
-        {src:"Designs & conceptual", tag:"amber", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]},
+        {src:"Targets", due:"2027-01-15", t:"EC filing and revenue clearance", when:"15 Jan 2027", next:"Target date"},
+        {src:"Designs & conceptual", due:"2026-12-07", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]},
       { p:null, name:"K30", points:[
-        {src:"Targets", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
-        {src:"Designs & conceptual", tag:"amber", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]}
+        {src:"Targets", due:"2027-01-15", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
+        {src:"Designs & conceptual", due:"2026-12-07", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]}
     ]},
   { id:"nov-w3", label:"Nov 3rd week", range:"15 – 21 Nov 2026", sub:"Combined update from Nov 1st and 2nd weeks",
     projects:[
@@ -597,37 +645,37 @@ const WEEKS = [
 ];
 /* Running list of dated items — s: "done" | "ongoing" | "upcoming" */
 const UPDATES = [
-  {p:"m82", dt:"2026-12-07", s:"upcoming", t:"Floor plans conclusion (red)", by:"Design team", note:"Estimated Dec 1st week"},
-  {p:"MDP25", dt:"2026-12-07", s:"upcoming", t:"Floor plans (amber)", by:"Design team", note:"Estimated Dec 1st week"},
-  {p:"K30", dt:"2026-12-07", s:"upcoming", t:"Floor plans (amber)", by:"Design team", note:"Estimated Dec 1st week"},
-  {p:"s73", dt:"2026-12-14", s:"upcoming", t:"Floor plans (green)", by:"Design team", note:"Estimated Dec 2nd week"},
-  {p:"the-woods", dt:"2026-12-14", s:"upcoming", t:"3D renders (amber)", by:"iBrain", note:"Model almost done; estimated Dec 2nd week"},
-  {p:"konak", dt:"2026-12-14", s:"upcoming", t:"Walkthrough (amber)", by:"OpenSky VR", note:"Model almost done; estimated Dec 2nd week"},
-  {p:"bitc", dt:"2026-12-31", s:"upcoming", t:"16 prototype renders (amber)", by:"In-house 3D", note:"Estimated Dec last week"},
-  {p:"edge", dt:"2026-11-12", s:"upcoming", t:"Club house facade design 3D for the finalised concept", by:"Studio and Ar. Charan"},
-  {p:"m82", dt:"2026-11-13", s:"upcoming", t:"Final plans review with Ar. Kalyan (Studio Infinite)", by:"Design team"},
-  {p:"konak", dt:"2026-11-13", s:"upcoming", t:"Club house final budgets: confirmation meeting with management", by:"Design team"},
-  {p:"bitc", dt:"2026-11-14", s:"upcoming", t:"13 prototype flats: 3D confirmation mood board presentation", by:"Design team", note:"Renders within 30 days after, from in-house 3D (Bharath)"},
-  {p:"utf", dt:"2026-11-16", s:"upcoming", t:"Conclude construction and revision plan; final call with management", by:"Design, Civil, CRM"},
+  {start:"2026-11-27", p:"m82", dt:"2026-12-07", s:"upcoming", t:"Floor plans conclusion", by:"Design team", note:"Estimated Dec 1st week"},
+  {start:"2026-11-27", p:"MDP25", dt:"2026-12-07", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 1st week"},
+  {start:"2026-11-27", p:"K30", dt:"2026-12-07", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 1st week"},
+  {start:"2026-11-27", p:"s73", dt:"2026-12-14", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 2nd week"},
+  {start:"2026-11-27", p:"the-woods", dt:"2026-12-14", s:"upcoming", t:"3D renders", by:"iBrain", note:"Model almost done; estimated Dec 2nd week"},
+  {start:"2026-11-27", p:"konak", dt:"2026-12-14", s:"upcoming", t:"Walkthrough", by:"OpenSky VR", note:"Model almost done; estimated Dec 2nd week"},
+  {start:"2026-11-27", p:"bitc", dt:"2026-12-31", s:"upcoming", t:"16 prototype renders", by:"In-house 3D", note:"Estimated Dec last week"},
+  {start:"2026-11-12", p:"edge", dt:"2026-11-12", s:"upcoming", t:"Club house facade design 3D for the finalised concept", by:"Studio and Ar. Charan"},
+  {start:"2026-11-12", p:"m82", dt:"2026-11-13", s:"upcoming", t:"Final plans review with Ar. Kalyan (Studio Infinite)", by:"Design team"},
+  {start:"2026-11-12", p:"konak", dt:"2026-11-13", s:"upcoming", t:"Club house final budgets: confirmation meeting with management", by:"Design team"},
+  {start:"2026-11-12", p:"bitc", dt:"2026-11-14", s:"upcoming", t:"13 prototype flats: 3D confirmation mood board presentation", by:"Design team", note:"Renders within 30 days after, from in-house 3D (Bharath)"},
+  {start:"2026-11-12", p:"utf", dt:"2026-11-16", s:"upcoming", t:"Conclude construction and revision plan; final call with management", by:"Design, Civil, CRM"},
   {p:"edge", dt:"2026-11-12", s:"done", t:"Culvert design released; GFC to be submitted for all 4 points", by:"Design team"},
-  {p:"the-woods", dt:"2026-11-21", s:"upcoming", t:"Entire site 3D with all details", by:"iBrain", note:"About 3 weeks of work, plus the Diwali week"},
+  {start:"2026-10-28", p:"the-woods", dt:"2026-11-21", s:"upcoming", t:"Entire site 3D with all details", by:"iBrain", note:"About 3 weeks of work, plus the Diwali week"},
   {p:"the-woods", dt:"2026-11-08", end:"2026-11-15", s:"upcoming", t:"iBrain office closed for Diwali", by:"iBrain", note:"No 3D work in this week"},
-  {p:"the-woods", dt:"2026-11-07", s:"ongoing", stage:"Under review", t:"Plot 30 villa draft render view", by:"iBrain", note:"Draft renders done and under review. Feedback given; meeting with iBrain coming up"},
-  {p:"the-woods", dt:"2026-11-02", s:"ongoing", stage:"Under review", t:"West facing villa 3D model", by:"iBrain", note:"Draft renders done and under review. Feedback given; meeting with iBrain coming up"},
-  {p:"edge", dt:"2026-12-05", s:"upcoming", t:"RERA application (amber)", by:"Approvals", note:"Estimated date"},
-  {p:"m82", dt:"2026-12-10", s:"upcoming", t:"EC application (green)", by:"Approvals", note:"Estimated date"},
-  {p:"MDP25", dt:"2027-01-15", s:"upcoming", t:"EC filing and revenue clearance", by:"Approvals", note:"Target"},
-  {p:"K30", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
-  {p:"s73", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
-  {p:"m82", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
+  {start:"2026-10-28", p:"the-woods", dt:"2026-11-07", s:"ongoing", stage:"Under review", t:"Plot 30 villa draft render view", by:"iBrain", note:"Draft renders done and under review. Feedback given; meeting with iBrain coming up"},
+  {start:"2026-10-28", p:"the-woods", dt:"2026-11-02", s:"ongoing", stage:"Under review", t:"West facing villa 3D model", by:"iBrain", note:"Draft renders done and under review. Feedback given; meeting with iBrain coming up"},
+  {start:"2026-11-27", p:"edge", dt:"2026-12-05", s:"upcoming", t:"RERA application", by:"Approvals", note:"Estimated date"},
+  {start:"2026-11-27", p:"m82", dt:"2026-12-10", s:"upcoming", t:"EC application", by:"Approvals", note:"Estimated date"},
+  {start:"2026-11-27", p:"MDP25", dt:"2027-01-15", s:"upcoming", t:"EC filing and revenue clearance", by:"Approvals", note:"Target"},
+  {start:"2026-11-27", p:"K30", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
+  {start:"2026-11-27", p:"s73", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
+  {start:"2026-11-27", p:"m82", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
   {p:"edge", dt:"2026-11-10", s:"done", t:"HMDA building permission: final proceeding letter received", by:"Approvals"},
   {p:"konak", dt:"2026-11-07", s:"done", t:"Environmental Clearance amendment for additional extent", by:"Approvals", note:"Done, waiting to receive the copy"},
-  {p:"konak", dt:"2026-11-14", s:"upcoming", t:"Fire NOC", by:"Approvals", note:"Application submitted on 9 Nov"},
-  {p:"edge", dt:"2026-11-26", s:"upcoming", t:"Environmental Clearance amendment for additional extent", by:"Approvals"},
-  {p:"experience-centre", dt:"2026-11-01", s:"ongoing", t:"Appoint block work, steel fabrication, waterproofing, subsoil and STP contractors", by:"Ankura Homes"},
-  {p:"experience-centre", dt:"2026-12-01", s:"upcoming", t:"Appoint electrical, plumbing, HVAC, landscape, interior and external electrical contractors", by:"Ankura Homes"},
-  {p:"bitc", dt:"2026-11-30", s:"upcoming", t:"Appoint subsoil contractor", by:"Ankura Homes"},
-  {p:"bitc", dt:"2026-12-31", s:"upcoming", t:"Appoint electrical contractor", by:"Ankura Homes", note:"By December 2026"},
+  {start:"2026-10-28", p:"konak", dt:"2026-11-14", s:"upcoming", t:"Fire NOC", by:"Approvals", note:"Application submitted on 9 Nov"},
+  {start:"2026-10-28", p:"edge", dt:"2026-11-26", s:"upcoming", t:"Environmental Clearance amendment for additional extent", by:"Approvals"},
+  {start:"2026-10-28", p:"experience-centre", dt:"2026-11-01", s:"ongoing", t:"Appoint block work, steel fabrication, waterproofing, subsoil and STP contractors", by:"Ankura Homes"},
+  {start:"2026-10-28", p:"experience-centre", dt:"2026-12-01", s:"upcoming", t:"Appoint electrical, plumbing, HVAC, landscape, interior and external electrical contractors", by:"Ankura Homes"},
+  {start:"2026-10-28", p:"bitc", dt:"2026-11-30", s:"upcoming", t:"Appoint subsoil contractor", by:"Ankura Homes"},
+  {start:"2026-10-28", p:"bitc", dt:"2026-12-31", s:"upcoming", t:"Appoint electrical contractor", by:"Ankura Homes", note:"By December 2026"},
   {p:"the-woods", dt:"2026-10-28", s:"done", t:"1215 sq.ft East villa GFC set released (BE-01 to BE-14)", by:"also design"},
   {p:"the-woods", dt:"2026-10-28", s:"done", t:"1215 East villa SketchUp 3D model released (MDL-1215E)", by:"also design"},
   {p:"utf", dt:"2026-10-28", s:"done", t:"Site data updated: 121 villas handed over, 58 under construction", by:"Design team"},
@@ -653,7 +701,8 @@ function renderTracker(){
       let tag;
       if(u.s==="done") tag="Done"; else if(u.stage) tag=esc(u.stage);
       else{const d=days(u.dt);tag=u.end&&u.dt<=TODAY&&u.end>=TODAY?"Now":d<0?`<span style="color:var(--warn)">${-d} days past · confirm</span>`:d===0?"Today":d+" days left"}
-      return `<div class="row"><span class="dot" style="background:${UCOL[u.s]}"></span><div class="t"><div><span class="tag">${esc(pn(u.p))}</span> ${esc(u.t)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d">${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`}).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()} for this project.</div>`}`;
+      const rr=u.s!=="done"&&!u.end?ragOf(u.start||"2026-11-05",u.dt):null;
+      return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div><span class="tag">${esc(pn(u.p))}</span> ${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d">${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`}).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()} for this project.</div>`}`;
   document.querySelectorAll("#uproj .chip").forEach(b=>b.onclick=()=>{ui.up=b.dataset.v;renderTracker()});
   document.querySelectorAll("#useg button").forEach(b=>b.onclick=()=>{ui.us=b.dataset.s;renderTracker()});
 }
@@ -670,25 +719,34 @@ function packCards(){
 }
 let packT; window.addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(()=>{const g=$("#wkgrid");if(g&&g.dataset.n!==String(g.clientWidth>=900?3:g.clientWidth>=600?2:1)){g.dataset.n="";packCards()}},150)});
 const TAGLAB={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"};
+function applyRag(){
+  WEEKS.forEach(w=>w.projects.forEach(x=>x.points.forEach(q=>{
+    if(!q.due || q.tag==="done" || q.tag==="pending") return;
+    q.rag = ragOf(q.start||w.added, q.due); if(q.rag) q.tag = q.rag.c;
+  })));
+}
+const tagChip = q => q.rag ? ragChip(q.rag) : q.tag ? `<b class="tg tg-${q.tag}">${TAGLAB[q.tag]}</b>` : "";
 function weekBlock(w,top){
   const kids=WEEKS.filter(k=>k.in===w.id);
   return `<details class="prevwk${top?"":" sub"}"><summary><span><span class="eyebrow">${esc(w.range)}</span><b>${esc(w.label)}</b>${w.sub?`<small>${esc(w.sub)}</small>`:""}</span><span class="count">${w.projects.reduce((s,x)=>s+x.points.length,0)} updates</span></summary>
-    <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?`<b class="tg tg-${q.tag}">${TAGLAB[q.tag]}</b> `:""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx${q.red?" red":""}">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}
+    <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?tagChip(q)+" ":""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx${q.red?" red":""}">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}
     ${kids.length?`<div class="kids"><div class="eyebrow">Earlier weeks combined here</div>${kids.map(k=>weekBlock(k,false)).join("")}</div>`:""}</div></details>`;
 }
 function viewUpdates(){
+  applyRag();
   const W=WEEKS[0], PREV=WEEKS.slice(1).filter(w=>!w.in);
   const tagLab={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"};
   const nPts=W.projects.reduce((s,x)=>s+x.points.length,0), nNext=W.projects.reduce((s,x)=>s+x.points.filter(q=>q.next).length,0);
   $("#view").innerHTML=`<div style="display:grid;gap:20px">
     <div class="ph"><h2>Work updates</h2><div class="loc">Weekly site and design updates</div></div>
+    ${ragBar()}
     <section class="wkhead"><div><div class="eyebrow">${esc(W.range)}</div><h3>${esc(W.label)}</h3>${W.sub?`<p class="hint">${esc(W.sub)}</p>`:""}</div>
       <div class="big" style="gap:8px 22px"><div><b>${nPts}</b> <span>updates</span></div><div><b style="color:var(--info)">${nNext}</b> <span>follow-ups</span></div><div><b>${W.projects.length}</b> <span>projects</span></div></div></section>
     <div class="wkgrid" id="wkgrid">${sortProj(W.projects).map(x=>{
       const groups=[...new Set(x.points.map(q=>q.src||""))].sort((a,b)=>(a?1:0)-(b?1:0));
       return `<section class="wkcard">
       <div class="wkt">${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:`<a>${esc(x.name)}</a>`}<span class="count">${x.points.length} ${x.points.length>1?"updates":"update"}</span></div>
-      ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src"><b class="tg tg-${q.tag}">${({done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"})[q.tag]}</b></span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt${q.red?" red":""}"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
+      ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src">${tagChip(q)}</span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt${q.red?" red":""}"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
     </section>`}).join("")}</div>
     ${PREV.length?`<div class="eyebrow" style="margin-top:6px">Previous weeks</div>`:""}${PREV.map(w=>weekBlock(w,true)).join("")}
     <section id="tracker" style="display:grid;gap:16px;margin-top:18px"></section>
