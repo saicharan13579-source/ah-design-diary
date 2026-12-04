@@ -308,12 +308,12 @@ function ragOf(start, due){
   if(left < 0) c = "red";
   else if(RAG_MODE === "fixed") c = el <= RAG_FIXED.green ? "green" : el <= RAG_FIXED.amber ? "amber" : "red";
   else c = pct <= RAG_PCT.green ? "green" : pct <= RAG_PCT.amber ? "amber" : "red";
-  return { c, pct: Math.round(pct), el, total, left, start, due };
+  return { c, pct: Math.round(pct), el, total, left, start, due, notYet: dayDiff(start, TODAY) < 0 };
 }
 const RAGCOL = { green:"#16a34a", amber:"#d97706", red:"var(--warn)" };
 const RAGLAB = { green:"Green", amber:"Amber", red:"Red" };
 const ragTip = r => r ? `${r.el} of ${r.total} days used (${r.pct}%) · uploaded ${fmt(r.start)} · due ${fmt(r.due)}${r.left<0?` · ${-r.left} days overdue`:""}` : "";
-const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?"Overdue":RAG_MODE==="fixed"?r.el+" days":r.pct+"%"}</b>` : "";
+const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?"Overdue":r.notYet?"starts "+fmt(r.start).replace(/ \d{4}$/,""):RAG_MODE==="fixed"?r.el+" days":r.pct+"%"}</b>` : "";
 function ragBar(){
   return `<div class="ragbar"><span class="eyebrow">Colour rule</span>
     <div class="seg" role="tablist">${[["percent","Timeline %"],["fixed","Fixed days"]].map(([k,l])=>`<button role="tab" data-rag="${k}" aria-selected="${RAG_MODE===k}">${l}</button>`).join("")}</div>
@@ -506,6 +506,31 @@ function tabApprovals(p){
 /* ================= WEEKLY WORK UPDATES — add each new week at the top =================
    points: t = what happened, next = what follows next week (optional) */
 const WEEKS = [
+  { id:"dec-w1", added:"2026-12-04", label:"Dec 1st week", range:"29 Nov – 5 Dec 2026", sub:"Tasks with timelines, uploaded 4 Dec",
+    projects:[
+      { p:"konak", name:"KONAK", points:[
+        {src:"Club house", due:"2026-12-25", t:"Interior execution consultant on board, along with budgets", when:"3 weeks", next:"Due 25 Dec"},
+        {src:"Club house", due:"2026-12-18", t:"Building materials and services confirmed, along with materials and budget", when:"2 weeks", next:"Due 18 Dec"} ]},
+      { p:"edge", name:"EDGE", points:[
+        {due:"2026-12-18", t:"Interior consultant finalised, with mood board and budgets", when:"2 weeks", next:"Due 18 Dec"},
+        {due:"2026-12-11", t:"Landscape consultant work order", when:"1 week", next:"Due 11 Dec"} ]},
+      { p:"bitc", name:"BITC", points:[
+        {src:"Tracker (design & development)", due:"2026-12-18", t:"Design tracker automation", when:"2 weeks", next:"4 – 18 Dec"},
+        {src:"Tracker (design & development)", start:"2026-12-18", due:"2027-01-01", t:"Development tracker automation", when:"2 weeks", next:"18 Dec – 1 Jan"},
+        {src:"Tracker (design & development)", start:"2027-01-01", due:"2027-01-08", t:"Post web-link development: test run", when:"1 week", next:"1 – 8 Jan"},
+        {src:"Tracker (design & development)", start:"2027-01-08", due:"2027-01-15", t:"Launch: demo to stakeholders", when:"1 week", next:"8 – 15 Jan"} ]},
+      { p:"uta", name:"UTA · Urban Trilla Apartments", points:[
+        {due:"2027-01-01", t:"Storm water approval from the local body, plus a feasible nearby location for the provision (including execution) for our project", when:"4 weeks", next:"Due 1 Jan"} ]},
+      { p:"iqon-west", name:"IQON WEST", points:[
+        {src:"Gateway", tag:"done", t:"Stage 1: Design finalised (Option 7, leaf-shaped canopies)"},
+        {src:"Gateway", t:"Stage 2: Working and fabrication drawings for the fabricator", when:"Timeline", next:"Date to be set"},
+        {src:"Gateway", t:"Stage 3: Fabricator quotes and finalisation", when:"Timeline", next:"Date to be set"},
+        {src:"Gateway", t:"Stage 4: Fabrication", when:"Timeline", next:"Date to be set"},
+        {src:"Gateway", t:"Stage 5: Installation on site and handover", when:"Timeline", next:"Date to be set"},
+        {src:"East side amenities", t:"Survey demarcation", when:"Date", next:"5 Nov 2026"},
+        {src:"East side amenities", t:"Design final", when:"Date", next:"To be confirmed with Harshitha"},
+        {src:"East side amenities", t:"After design: vendor and contractor finalisation, with materials", when:"Timeline", next:"Date to be set"} ]}
+    ]},
   { id:"nov-w4", added:"2026-11-27", label:"Nov 4th week", range:"22 – 28 Nov 2026", sub:"Approvals, designs, presentations, 3D, digital and interiors status",
     projects:[
       { p:"konak", name:"KONAK", points:[
@@ -645,6 +670,15 @@ const WEEKS = [
 ];
 /* Running list of dated items — s: "done" | "ongoing" | "upcoming" */
 const UPDATES = [
+  {start:"2026-12-04", p:"konak", dt:"2026-12-25", s:"upcoming", t:"Club house: interior execution consultant on board, with budgets", by:"Design team", note:"3 weeks"},
+  {start:"2026-12-04", p:"konak", dt:"2026-12-18", s:"upcoming", t:"Club house: building materials and services confirmed, with budget", by:"Design team", note:"2 weeks"},
+  {start:"2026-12-04", p:"edge", dt:"2026-12-18", s:"upcoming", t:"Interior consultant finalised, with mood board and budgets", by:"Design team", note:"2 weeks"},
+  {start:"2026-12-04", p:"edge", dt:"2026-12-11", s:"upcoming", t:"Landscape consultant work order", by:"Design team", note:"1 week"},
+  {start:"2026-12-04", p:"bitc", dt:"2026-12-18", s:"upcoming", t:"Design tracker automation", by:"Design team", note:"2 weeks"},
+  {start:"2026-12-18", p:"bitc", dt:"2027-01-01", s:"upcoming", t:"Development tracker automation", by:"Design team", note:"2 weeks"},
+  {start:"2027-01-01", p:"bitc", dt:"2027-01-08", s:"upcoming", t:"Tracker web link: test run", by:"Design team", note:"1 week"},
+  {start:"2027-01-08", p:"bitc", dt:"2027-01-15", s:"upcoming", t:"Tracker launch: demo to stakeholders", by:"Design team", note:"1 week"},
+  {start:"2026-12-04", p:"uta", dt:"2027-01-01", s:"upcoming", t:"Storm water approval from local body and feasible provision nearby (incl. execution)", by:"Approvals", note:"4 weeks"},
   {start:"2026-11-27", p:"m82", dt:"2026-12-07", s:"upcoming", t:"Floor plans conclusion", by:"Design team", note:"Estimated Dec 1st week"},
   {start:"2026-11-27", p:"MDP25", dt:"2026-12-07", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 1st week"},
   {start:"2026-11-27", p:"K30", dt:"2026-12-07", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 1st week"},
