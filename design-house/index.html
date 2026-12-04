@@ -268,7 +268,7 @@ const PROJECTS = [
       {a:"Irrigation Culvert NOC", s:"Received", dt:""},
       {a:"Environmental Clearance", s:"Amendment for additional extent done. Waiting to receive the copy.", dt:"2026-11-07", c:"done"},
       {a:"PCB NOC", s:"Received. Amendment pending for additional extent.", dt:"2026-12-07", target:true},
-      {a:"Fire NOC", s:"Application submitted on 9 Nov 2026. Under process.", dt:"2026-11-14", target:true},
+      {a:"Fire NOC", s:"Received on 9 Nov 2026.", dt:"2026-11-09", c:"done"},
       {a:"HMDA Building Permission", s:"Under process", dt:"2026-12-31", target:true}] },
   { id:"m82", name:"M82",
     approvals:[
@@ -283,7 +283,7 @@ const PROJECTS = [
       {a:"Irrigation NOC", s:"Received", dt:"2025-08-22"},
       {a:"Irrigation Culvert NOC", s:"Received", dt:"2026-07-30"},
       {a:"Fire NOC", s:"Received", dt:"2026-08-03"},
-      {a:"Environmental Clearance", s:"Received. Amendment submitted for additional extent.", dt:"2026-11-26", target:true},
+      {a:"Environmental Clearance", s:"Received. Amendment submitted for additional extent. Date extended to Dec 2nd week.", dt:"2026-12-14", target:true},
       {a:"PCB NOC", s:"Received. Amendment pending for additional extent.", dt:"2026-12-26", target:true},
       {a:"HMDA Building Permission", s:"Approved. Final proceeding letter received.", dt:"2026-11-10"},
       {a:"RERA Application", s:"Estimated 5 Dec 2026", dt:"2026-12-05", target:true, c:"progress", start:"2026-11-27"}] },
@@ -697,11 +697,11 @@ const UPDATES = [
   {start:"2026-11-27", p:"the-woods", dt:"2026-12-14", s:"upcoming", t:"3D renders", by:"iBrain", note:"Model almost done; estimated Dec 2nd week"},
   {start:"2026-11-27", p:"konak", dt:"2026-12-14", s:"upcoming", t:"Walkthrough", by:"OpenSky VR", note:"Model almost done; estimated Dec 2nd week"},
   {start:"2026-11-27", p:"bitc", dt:"2026-12-31", s:"upcoming", t:"16 prototype renders", by:"In-house 3D", note:"Estimated Dec last week"},
-  {start:"2026-11-12", p:"edge", dt:"2026-11-12", s:"upcoming", t:"Club house facade design 3D for the finalised concept", by:"Studio and Ar. Charan"},
-  {start:"2026-11-12", p:"m82", dt:"2026-11-13", s:"upcoming", t:"Final plans review with Ar. Kalyan (Studio Infinite)", by:"Design team"},
+  {start:"2026-11-12", p:"edge", dt:"2026-11-12", s:"done", t:"Club house facade design 3D for the finalised concept", by:"Studio and Ar. Charan", note:"Completed"},
+  {start:"2026-11-12", p:"m82", dt:"2026-12-05", s:"upcoming", t:"Final plans review with Ar. Kalyan (Studio Infinite)", by:"Design team", note:"Due date revised from 13 Nov to 5 Dec 2026"},
   {start:"2026-11-12", p:"konak", dt:"2026-11-13", s:"upcoming", t:"Club house final budgets: confirmation meeting with management", by:"Design team"},
-  {start:"2026-11-12", p:"bitc", dt:"2026-11-14", s:"upcoming", t:"13 prototype flats: 3D confirmation mood board presentation", by:"Design team", note:"Renders within 30 days after, from in-house 3D (Bharath)"},
-  {start:"2026-11-12", p:"utf", dt:"2026-11-16", s:"upcoming", t:"Conclude construction and revision plan; final call with management", by:"Design, Civil, CRM"},
+  {start:"2026-11-12", p:"bitc", dt:"2026-11-14", s:"upcoming", t:"13 prototype flats: 3D confirmation mood board presentation", by:"Design team", note:"Dates to be changed · renders within 30 days after, from in-house 3D (Bharath)"},
+  {start:"2026-11-12", p:"utf", dt:"2026-11-16", s:"done", t:"Conclude construction and revision plan; final call with management", by:"Design, Civil, CRM", note:"Completed"},
   {p:"edge", dt:"2026-11-12", s:"done", t:"Culvert design released; GFC to be submitted for all 4 points", by:"Design team"},
   {start:"2026-10-28", p:"the-woods", dt:"2026-11-21", s:"upcoming", t:"Entire site 3D with all details", by:"iBrain", note:"About 3 weeks of work, plus the Diwali week"},
   {p:"the-woods", dt:"2026-11-08", end:"2026-11-15", s:"upcoming", t:"iBrain office closed for Diwali", by:"iBrain", note:"No 3D work in this week"},
@@ -715,11 +715,11 @@ const UPDATES = [
   {start:"2026-11-27", p:"m82", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
   {p:"edge", dt:"2026-11-10", s:"done", t:"HMDA building permission: final proceeding letter received", by:"Approvals"},
   {p:"konak", dt:"2026-11-07", s:"done", t:"Environmental Clearance amendment for additional extent", by:"Approvals", note:"Done, waiting to receive the copy"},
-  {start:"2026-10-28", p:"konak", dt:"2026-11-14", s:"upcoming", t:"Fire NOC", by:"Approvals", note:"Application submitted on 9 Nov"},
-  {start:"2026-10-28", p:"edge", dt:"2026-11-26", s:"upcoming", t:"Environmental Clearance amendment for additional extent", by:"Approvals"},
-  {start:"2026-10-28", p:"experience-centre", dt:"2026-11-01", s:"ongoing", t:"Appoint block work, steel fabrication, waterproofing, subsoil and STP contractors", by:"Ankura Homes"},
-  {start:"2026-10-28", p:"experience-centre", dt:"2026-12-01", s:"upcoming", t:"Appoint electrical, plumbing, HVAC, landscape, interior and external electrical contractors", by:"Ankura Homes"},
-  {start:"2026-10-28", p:"bitc", dt:"2026-11-30", s:"upcoming", t:"Appoint subsoil contractor", by:"Ankura Homes"},
+  {start:"2026-10-28", p:"konak", dt:"2026-11-09", s:"done", t:"Fire NOC received", by:"Approvals", note:"Received on 9 Nov 2026"},
+  {start:"2026-10-28", p:"edge", dt:"2026-12-14", s:"upcoming", t:"Environmental Clearance amendment for additional extent", by:"Approvals", note:"Date extended to Dec 2nd week (was 26 Nov)"},
+  {start:"2026-10-28", p:"experience-centre", dt:"2026-11-01", s:"done", doneLabel:"Moved to development team", t:"Appoint block work, steel fabrication, waterproofing, subsoil and STP contractors", by:"Ankura Homes", note:"Moved to development team"},
+  {start:"2026-10-28", p:"experience-centre", dt:"2026-12-01", s:"done", doneLabel:"Moved to development team", t:"Appoint electrical, plumbing, HVAC, landscape, interior and external electrical contractors", by:"Ankura Homes", note:"Moved to development team"},
+  {start:"2026-10-28", p:"bitc", dt:"2026-11-30", s:"done", doneLabel:"Moved to development team", t:"Appoint subsoil contractor", by:"Ankura Homes", note:"Moved to development team"},
   {start:"2026-10-28", p:"bitc", dt:"2026-12-31", s:"upcoming", t:"Appoint electrical contractor", by:"Ankura Homes", note:"By December 2026"},
   {p:"the-woods", dt:"2026-10-28", s:"done", t:"1215 sq.ft East villa GFC set released (BE-01 to BE-14)", by:"also design"},
   {p:"the-woods", dt:"2026-10-28", s:"done", t:"1215 East villa SketchUp 3D model released (MDL-1215E)", by:"also design"},
@@ -739,7 +739,7 @@ function renderTracker(){
   const byP=(a,b,desc)=>(rankP(a.p)-rankP(b.p))||(String(a.p).localeCompare(String(b.p)))||(a.dt===b.dt?0:desc?(a.dt<b.dt?1:-1):(a.dt<b.dt?-1:1));
   const row=u=>{
     let tag;
-    if(u.s==="done") tag="Done"; else if(u.stage) tag=esc(u.stage);
+    if(u.s==="done") tag=esc(u.doneLabel||"Done"); else if(u.stage) tag=esc(u.stage);
     else{const d=days(u.dt);tag=u.end&&u.dt<=TODAY&&u.end>=TODAY?"Now":d<0?`<span style="color:var(--warn)">${-d} days past · confirm</span>`:d===0?"Today":d+(d===1?" day left":" days left")}
     const rr=u.s!=="done"&&!u.end?ragOf(u.start||"2026-11-05",u.dt):null;
     return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div>${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d" ${rr?`style="color:${RAGCOL[rr.c]}"`:""}>${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`;
