@@ -720,18 +720,18 @@ function renderTracker(){
   const inP=u=>ui.up==="all"||u.p===ui.up;
   const cnt=s=>UPDATES.filter(u=>u.s===s&&inP(u)).length;
   const days=d=>Math.round((new Date(d)-new Date(TODAY))/864e5);
-  const L=UPDATES.filter(u=>u.s===ui.us&&inP(u)).sort((a,b)=>a.dt===b.dt?rankP(a.p)-rankP(b.p):ui.us==="done"?(a.dt<b.dt?1:-1):(a.dt<b.dt?-1:1));
+  const L=UPDATES.filter(u=>u.s===ui.us&&inP(u)).sort((a,b)=>(rankP(a.p)-rankP(b.p))||(String(a.p).localeCompare(String(b.p)))||(a.dt===b.dt?0:ui.us==="done"?(a.dt<b.dt?1:-1):(a.dt<b.dt?-1:1)));
   $("#tracker").innerHTML=`
     <div class="wkhead"><div><div class="eyebrow">All projects</div><h3>Dates to track</h3></div>
       <div class="big" style="gap:8px 22px">${["ongoing","upcoming","done"].map(s=>`<div><b style="color:${s==="upcoming"?"var(--ink)":UCOL[s]}">${cnt(s)}</b> <span>${UST[s].toLowerCase()}</span></div>`).join("")}</div></div>
     <div class="chips" id="uproj">${[["all","All projects"],...projs.map(id=>[id,pn(id)])].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${ui.up===k}">${esc(l)}</button>`).join("")}</div>
     <div class="seg" role="tablist" id="useg">${["ongoing","upcoming","done"].map(s=>`<button role="tab" data-s="${s}" aria-selected="${ui.us===s}">${UST[s]} <span style="opacity:.6;font-size:12px">${cnt(s)}</span></button>`).join("")}</div>
-    ${L.length?`<div class="list">${L.map(u=>{
+    ${L.length?`<div class="list">${L.map((u,i)=>{
       let tag;
       if(u.s==="done") tag="Done"; else if(u.stage) tag=esc(u.stage);
       else{const d=days(u.dt);tag=u.end&&u.dt<=TODAY&&u.end>=TODAY?"Now":d<0?`<span style="color:var(--warn)">${-d} days past · confirm</span>`:d===0?"Today":d+(d===1?" day left":" days left")}
       const rr=u.s!=="done"&&!u.end?ragOf(u.start||"2026-11-05",u.dt):null;
-      return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div><span class="tag">${esc(pn(u.p))}</span> ${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d" ${rr?`style="color:${RAGCOL[rr.c]}"`:""}>${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`}).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()} for this project.</div>`}`;
+      return (i===0||L[i-1].p!==u.p?`<div class="gh">${esc(pn(u.p))} · ${L.filter(x=>x.p===u.p).length}</div>`:"")+`<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div>${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d" ${rr?`style="color:${RAGCOL[rr.c]}"`:""}>${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`}).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()} for this project.</div>`}`;
   document.querySelectorAll("#uproj .chip").forEach(b=>b.onclick=()=>{ui.up=b.dataset.v;renderTracker()});
   document.querySelectorAll("#useg button").forEach(b=>b.onclick=()=>{ui.us=b.dataset.s;renderTracker()});
 }
