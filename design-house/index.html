@@ -214,6 +214,17 @@ input[type=search]{border-radius:12px;box-shadow:none}
 .ghlink{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;font:inherit;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .ghlink span{color:var(--info);text-transform:none;letter-spacing:0;font-size:12px;font-weight:600}
 .ghlink:hover{background:var(--accent-soft)}
+.projaccs{display:grid;gap:10px}
+.projacc{background:var(--paper);border:1px solid var(--edge);border-radius:16px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);overflow:hidden}
+.projacc summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 18px}
+.projacc summary::-webkit-details-marker{display:none}
+.projacc summary b{font-size:17px;letter-spacing:-.01em;min-width:140px}
+.projacc summary::after{content:"Show";margin-left:auto;color:var(--info);font-weight:500;font-size:14px}
+.projacc[open] > summary::after{content:"Hide"}
+.pcounts{display:flex;flex-wrap:wrap;gap:6px}
+.pcounts i{font-style:normal}
+.paccbody{display:grid;gap:12px;padding:4px 14px 16px;border-top:1px solid var(--line)}
+.paccbody>.list{margin-top:10px}
 .pwk{padding:10px 16px 14px;border-bottom:1px solid var(--line)}
 .pwk ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45}
 .ragbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
@@ -736,25 +747,30 @@ function renderTracker(){
   const head=`<div class="wkhead"><div><div class="eyebrow">${ui.up==="all"?"All projects":"Project"}</div><h3>${ui.up==="all"?"Dates to track":esc(pn(ui.up))+" · all updates"}</h3></div>
       <div class="big" style="gap:8px 22px">${["ongoing","upcoming","done"].map(s=>`<div><b style="color:${s==="upcoming"?"var(--ink)":UCOL[s]}">${cnt(s)}</b> <span>${UST[s].toLowerCase()}</span></div>`).join("")}</div></div>
     <div class="chips" id="uproj">${[["all","All projects"],...projs.map(id=>[id,pn(id)])].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${ui.up===k}">${esc(l)}</button>`).join("")}</div>`;
-  let body;
-  if(ui.up==="all"){
-    const L=UPDATES.filter(u=>u.s===ui.us).sort((a,b)=>byP(a,b,ui.us==="done"));
-    body=`<div class="seg" role="tablist" id="useg">${["ongoing","upcoming","done"].map(s=>`<button role="tab" data-s="${s}" aria-selected="${ui.us===s}">${UST[s]} <span style="opacity:.6;font-size:12px">${cnt(s)}</span></button>`).join("")}</div>
-      <p class="hint" style="margin:0">Tap a project name to see all of its updates.</p>
-      ${L.length?`<div class="list">${L.map((u,i)=>(i===0||L[i-1].p!==u.p?`<button class="gh ghlink" data-proj="${esc(u.p)}">${esc(pn(u.p))} · ${L.filter(x=>x.p===u.p).length} <span>View all →</span></button>`:"")+row(u)).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()}.</div>`}`;
-  } else {
-    const P=ui.up, match=x=>x.p===P||(!x.p&&x.name===P);
+  const projBody=P=>{
+    const match=x=>x.p===P||(!x.p&&x.name===P);
     const sec=s=>{const L=UPDATES.filter(u=>u.p===P&&u.s===s).sort((a,b)=>byP(a,b,s==="done"));return L.length?`<div class="gh">${UST[s]} · ${L.length}</div>${L.map(row).join("")}`:""};
     const weeks=WEEKS.map(w=>{const X=w.projects.filter(match);const pts=X.flatMap(x=>sortPts(x.points));return pts.length?{w,pts}:null}).filter(Boolean);
-    body=`<button class="more" id="uback" style="justify-self:start;padding:0">← All projects</button>
-      <div class="list">${["ongoing","upcoming","done"].map(sec).join("")||`<div class="empty">No dated items for this project.</div>`}</div>
-      ${weeks.length?`<h3 style="font-family:var(--f-display);font-size:20px;margin:10px 0 0">Weekly updates</h3>
+    const dated=["ongoing","upcoming","done"].map(sec).join("");
+    return `${dated?`<div class="list">${dated}</div>`:""}
+      ${weeks.length?`<div class="eyebrow" style="margin-top:4px">Weekly updates</div>
       <div class="list">${weeks.map(({w,pts})=>`<div class="gh">${esc(w.label)} · ${esc(w.range)}</div><div class="pwk"><ul>${pts.map(q=>`<li>${q.tag?tagChip(q)+" ":""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.rag?`<span class="tlmeta" style="color:${RAGCOL[q.rag.c]};font-weight:500">${sd(q.rag.start)} → ${sd(q.rag.due)}${q.when&&!/^(Est|Date|Timeline)/.test(q.when)?" · "+esc(q.when):""}</span>`:q.next?` <span class="pnx">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}</div>`:""}
+      ${!dated&&!weeks.length?`<div class="empty">No updates for this project yet.</div>`:""}
       ${PROJECTS.some(p=>p.id===P)?`<a class="more" href="#p-${P}" style="justify-self:start;padding:0">Open the ${esc(pn(P))} project page →</a>`:""}`;
+  };
+  const ragCounts=P=>{const o={red2:0,red:0,amber:0,green:0,done:0};UPDATES.filter(u=>u.p===P).forEach(u=>{if(u.s==="done"){o.done++;return}const r=!u.end?ragOf(u.start||"2026-11-05",u.dt):null;if(r)o[r.c]++});return o};
+  let body;
+  if(ui.up==="all"){
+    const weekOnly=[...new Set(WEEKS.flatMap(w=>w.projects.map(x=>x.p||x.name)))];
+    const all=[...new Set([...projs,...weekOnly])].sort((a,b)=>(rankP(a)-rankP(b))||String(a).localeCompare(String(b)));
+    body=`<p class="hint" style="margin:0">Tap a project to see all of its updates.</p>
+      <div class="projaccs">${all.map(P=>{const c=ragCounts(P);return `<details class="projacc"${ui.open===P?" open":""} data-p="${esc(P)}"><summary><b>${esc(pn(P))}</b><span class="pcounts">${[["red2","Over delay"],["red","Red"],["amber","Amber"],["green","Green"]].map(([k,l])=>c[k]?`<i class="tg tg-${k}">${c[k]} ${l}</i>`:"").join("")}${c.done?`<i class="tg tg-done">${c.done} Done</i>`:""}</span></summary><div class="paccbody">${projBody(P)}</div></details>`}).join("")}</div>`;
+  } else {
+    body=`<button class="more" id="uback" style="justify-self:start;padding:0">← All projects</button>${projBody(ui.up)}`;
   }
   $("#tracker").innerHTML=head+body;
   document.querySelectorAll("#uproj .chip").forEach(b=>b.onclick=()=>{ui.up=b.dataset.v;renderTracker();$("#tracker").scrollIntoView({behavior:"smooth",block:"start"})});
-  document.querySelectorAll("#tracker .ghlink").forEach(b=>b.onclick=()=>{ui.up=b.dataset.proj;renderTracker();$("#tracker").scrollIntoView({behavior:"smooth",block:"start"})});
+  document.querySelectorAll("#tracker .projacc").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)ui.open=d.dataset.p}));
   const bk=$("#uback"); if(bk) bk.onclick=()=>{ui.up="all";renderTracker()};
   document.querySelectorAll("#useg button").forEach(b=>b.onclick=()=>{ui.us=b.dataset.s;renderTracker()});
 }
