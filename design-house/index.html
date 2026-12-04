@@ -294,17 +294,13 @@ const TODAY = (()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMo
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v||"");
 const fmt = v => isDate(v) ? `${+v.slice(8)} ${MON[+v.slice(5,7)-1]} ${v.slice(0,4)}` : (v||"No date");
-/* ================= TIMELINE COLOUR (RAG) RULES =================
+/* ================= RAG RULE =================
    Every dated task has a start (the day it was uploaded) and a due date.
    Percentage rule: Elapsed % = elapsed days / total allocated days x 100
      Green 0–50% · Amber >50–80% · Red >80–100% · Over delay over 100% (past due)
-   Fixed-day rule: based on days elapsed since upload
-     Green up to FIXED.green days · Amber up to FIXED.amber days · Red after that (and anything past due)
    Colours are worked out from today's date every time the page opens. */
 const RAG_PCT = { green:50, amber:80 };
-const RAG_FIXED = { green:7, amber:14 };
-let RAG_MODE = "percent";
-try { RAG_MODE = localStorage.getItem("adh-rag-mode") || "percent"; } catch(e) {}
+const RAG_MODE = "percent";
 const dayDiff = (a,b) => Math.round((Date.parse(b+"T00:00:00Z") - Date.parse(a+"T00:00:00Z")) / 864e5);
 function ragOf(start, due){
   if(!isDate(start) || !isDate(due)) return null;
@@ -312,26 +308,17 @@ function ragOf(start, due){
   const pct = el / total * 100;
   let c;
   if(left < 0) c = "red2";
-  else if(RAG_MODE === "fixed") c = el <= RAG_FIXED.green ? "green" : el <= RAG_FIXED.amber ? "amber" : "red";
   else c = pct <= RAG_PCT.green ? "green" : pct <= RAG_PCT.amber ? "amber" : "red";
   return { c, pct: Math.round(pct), el, total, left, start, due, notYet: dayDiff(start, TODAY) < 0 };
 }
 const RAGCOL = { green:"#16a34a", amber:"#d97706", red:"#e5482b", red2:"#9f1239" };
 const RAGLAB = { green:"Green", amber:"Amber", red:"Red", red2:"Over delay" };
 const ragTip = r => r ? `${r.el} of ${r.total} days used (${r.pct}%) · uploaded ${fmt(r.start)} · due ${fmt(r.due)}${r.left<0?` · ${-r.left} days overdue`:""}` : "";
-const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?r.pct+"%":r.notYet?"starts "+fmt(r.start).replace(/ \d{4}$/,""):RAG_MODE==="fixed"?r.el+" days":r.pct+"%"}</b>` : "";
+const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?r.pct+"%":r.notYet?"starts "+fmt(r.start).replace(/ \d{4}$/,""):r.pct+"%"}</b>` : "";
 function ragBar(){
-  return `<div class="ragbar"><span class="eyebrow">Colour rule</span>
-    <div class="seg" role="tablist">${[["percent","Timeline %"],["fixed","Fixed days"]].map(([k,l])=>`<button role="tab" data-rag="${k}" aria-selected="${RAG_MODE===k}">${l}</button>`).join("")}</div>
-    <span class="raglegend">${RAG_MODE==="fixed"
-      ? `<i style="background:${RAGCOL.green}"></i>Up to ${RAG_FIXED.green} days since upload <i style="background:${RAGCOL.amber}"></i>${RAG_FIXED.green+1}–${RAG_FIXED.amber} days <i style="background:${RAGCOL.red}"></i>Over ${RAG_FIXED.amber} days <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Over delay: past due`
-      : `<i style="background:${RAGCOL.green}"></i>0–50% of time used <i style="background:${RAGCOL.amber}"></i>50–80% <i style="background:${RAGCOL.red}"></i>80–100% <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Over delay: over 100%`}</span></div>`;
+  return `<div class="ragbar"><span class="eyebrow">RAG rule</span>
+    <span class="raglegend"><i style="background:${RAGCOL.green}"></i>Green: 0–50% of time used <i style="background:${RAGCOL.amber}"></i>Amber: 50–80% <i style="background:${RAGCOL.red}"></i>Red: 80–100% <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Over delay: over 100%</span></div>`;
 }
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-rag]"); if(!b) return;
-  RAG_MODE = b.dataset.rag; try { localStorage.setItem("adh-rag-mode", RAG_MODE); } catch(err) {}
-  const y = window.scrollY; route(); window.scrollTo(0, y);
-});
 // refresh colours when the date changes while the page is open
 (()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,5);setTimeout(()=>location.reload(),m-n)})();
 const LAB = {rel:"Released", late:"Past GFC date", client:"Pending from client", due:"Not released"};
@@ -772,7 +759,7 @@ function tlLine(q){
   const r=q.rag, col=RAGCOL[r.c], w=r.notYet?0:Math.min(100,r.pct);
   const status=r.left<0?`${-r.left} day${r.left===-1?"":"s"} overdue`:r.notYet?`starts ${sd(r.start)}`:r.left===0?"due today":`${r.left} day${r.left===1?"":"s"} left`;
   return `<span class="tl" title="${esc(ragTip(r))}"><span class="tld">${sd(r.start)}</span><span class="tlbar"><i style="width:${w}%;background:${col}"></i>${r.notYet?"":`<b style="left:${w}%;background:${col}"></b>`}</span><span class="tld">${sd(r.due)}</span></span>
-    <span class="tlmeta" style="color:${col}">${q.when&&!/^(Est|Date|Timeline)/.test(q.when)?esc(q.when)+" · ":""}${status}${r.notYet?"":" · "+(RAG_MODE==="fixed"?r.el+" of "+r.total+" days":r.pct+"% of time used")}</span>`;
+    <span class="tlmeta" style="color:${col}">${q.when&&!/^(Est|Date|Timeline)/.test(q.when)?esc(q.when)+" · ":""}${status}${r.notYet?"":" · "+r.pct+"% of time used"}</span>`;
 }
 const tagChip = q => q.rag ? ragChip(q.rag) : q.tag ? `<b class="tg tg-${q.tag}">${TAGLAB[q.tag]}</b>` : "";
 function weekBlock(w,top){
