@@ -211,6 +211,11 @@ input[type=search]{border-radius:12px;box-shadow:none}
 .tlbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
 .tlbar b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--paper-hi);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .tlmeta{display:block;margin-top:4px;font-size:13px;font-weight:600}
+.ghlink{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;font:inherit;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.ghlink span{color:var(--info);text-transform:none;letter-spacing:0;font-size:12px;font-weight:600}
+.ghlink:hover{background:var(--accent-soft)}
+.pwk{padding:10px 16px 14px;border-bottom:1px solid var(--line)}
+.pwk ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45}
 .ragbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .ragbar .seg button{padding:6px 14px;font-size:13px}
 .raglegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--muted)}
@@ -720,19 +725,37 @@ function renderTracker(){
   const inP=u=>ui.up==="all"||u.p===ui.up;
   const cnt=s=>UPDATES.filter(u=>u.s===s&&inP(u)).length;
   const days=d=>Math.round((new Date(d)-new Date(TODAY))/864e5);
-  const L=UPDATES.filter(u=>u.s===ui.us&&inP(u)).sort((a,b)=>(rankP(a.p)-rankP(b.p))||(String(a.p).localeCompare(String(b.p)))||(a.dt===b.dt?0:ui.us==="done"?(a.dt<b.dt?1:-1):(a.dt<b.dt?-1:1)));
-  $("#tracker").innerHTML=`
-    <div class="wkhead"><div><div class="eyebrow">All projects</div><h3>Dates to track</h3></div>
+  const byP=(a,b,desc)=>(rankP(a.p)-rankP(b.p))||(String(a.p).localeCompare(String(b.p)))||(a.dt===b.dt?0:desc?(a.dt<b.dt?1:-1):(a.dt<b.dt?-1:1));
+  const row=u=>{
+    let tag;
+    if(u.s==="done") tag="Done"; else if(u.stage) tag=esc(u.stage);
+    else{const d=days(u.dt);tag=u.end&&u.dt<=TODAY&&u.end>=TODAY?"Now":d<0?`<span style="color:var(--warn)">${-d} days past · confirm</span>`:d===0?"Today":d+(d===1?" day left":" days left")}
+    const rr=u.s!=="done"&&!u.end?ragOf(u.start||"2026-11-05",u.dt):null;
+    return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div>${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d" ${rr?`style="color:${RAGCOL[rr.c]}"`:""}>${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`;
+  };
+  const head=`<div class="wkhead"><div><div class="eyebrow">${ui.up==="all"?"All projects":"Project"}</div><h3>${ui.up==="all"?"Dates to track":esc(pn(ui.up))+" · all updates"}</h3></div>
       <div class="big" style="gap:8px 22px">${["ongoing","upcoming","done"].map(s=>`<div><b style="color:${s==="upcoming"?"var(--ink)":UCOL[s]}">${cnt(s)}</b> <span>${UST[s].toLowerCase()}</span></div>`).join("")}</div></div>
-    <div class="chips" id="uproj">${[["all","All projects"],...projs.map(id=>[id,pn(id)])].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${ui.up===k}">${esc(l)}</button>`).join("")}</div>
-    <div class="seg" role="tablist" id="useg">${["ongoing","upcoming","done"].map(s=>`<button role="tab" data-s="${s}" aria-selected="${ui.us===s}">${UST[s]} <span style="opacity:.6;font-size:12px">${cnt(s)}</span></button>`).join("")}</div>
-    ${L.length?`<div class="list">${L.map((u,i)=>{
-      let tag;
-      if(u.s==="done") tag="Done"; else if(u.stage) tag=esc(u.stage);
-      else{const d=days(u.dt);tag=u.end&&u.dt<=TODAY&&u.end>=TODAY?"Now":d<0?`<span style="color:var(--warn)">${-d} days past · confirm</span>`:d===0?"Today":d+(d===1?" day left":" days left")}
-      const rr=u.s!=="done"&&!u.end?ragOf(u.start||"2026-11-05",u.dt):null;
-      return (i===0||L[i-1].p!==u.p?`<div class="gh">${esc(pn(u.p))} · ${L.filter(x=>x.p===u.p).length}</div>`:"")+`<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div>${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d" ${rr?`style="color:${RAGCOL[rr.c]}"`:""}>${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`}).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()} for this project.</div>`}`;
-  document.querySelectorAll("#uproj .chip").forEach(b=>b.onclick=()=>{ui.up=b.dataset.v;renderTracker()});
+    <div class="chips" id="uproj">${[["all","All projects"],...projs.map(id=>[id,pn(id)])].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${ui.up===k}">${esc(l)}</button>`).join("")}</div>`;
+  let body;
+  if(ui.up==="all"){
+    const L=UPDATES.filter(u=>u.s===ui.us).sort((a,b)=>byP(a,b,ui.us==="done"));
+    body=`<div class="seg" role="tablist" id="useg">${["ongoing","upcoming","done"].map(s=>`<button role="tab" data-s="${s}" aria-selected="${ui.us===s}">${UST[s]} <span style="opacity:.6;font-size:12px">${cnt(s)}</span></button>`).join("")}</div>
+      <p class="hint" style="margin:0">Tap a project name to see all of its updates.</p>
+      ${L.length?`<div class="list">${L.map((u,i)=>(i===0||L[i-1].p!==u.p?`<button class="gh ghlink" data-proj="${esc(u.p)}">${esc(pn(u.p))} · ${L.filter(x=>x.p===u.p).length} <span>View all →</span></button>`:"")+row(u)).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()}.</div>`}`;
+  } else {
+    const P=ui.up, match=x=>x.p===P||(!x.p&&x.name===P);
+    const sec=s=>{const L=UPDATES.filter(u=>u.p===P&&u.s===s).sort((a,b)=>byP(a,b,s==="done"));return L.length?`<div class="gh">${UST[s]} · ${L.length}</div>${L.map(row).join("")}`:""};
+    const weeks=WEEKS.map(w=>{const X=w.projects.filter(match);const pts=X.flatMap(x=>sortPts(x.points));return pts.length?{w,pts}:null}).filter(Boolean);
+    body=`<button class="more" id="uback" style="justify-self:start;padding:0">← All projects</button>
+      <div class="list">${["ongoing","upcoming","done"].map(sec).join("")||`<div class="empty">No dated items for this project.</div>`}</div>
+      ${weeks.length?`<h3 style="font-family:var(--f-display);font-size:20px;margin:10px 0 0">Weekly updates</h3>
+      <div class="list">${weeks.map(({w,pts})=>`<div class="gh">${esc(w.label)} · ${esc(w.range)}</div><div class="pwk"><ul>${pts.map(q=>`<li>${q.tag?tagChip(q)+" ":""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.rag?`<span class="tlmeta" style="color:${RAGCOL[q.rag.c]};font-weight:500">${sd(q.rag.start)} → ${sd(q.rag.due)}${q.when&&!/^(Est|Date|Timeline)/.test(q.when)?" · "+esc(q.when):""}</span>`:q.next?` <span class="pnx">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}</div>`:""}
+      ${PROJECTS.some(p=>p.id===P)?`<a class="more" href="#p-${P}" style="justify-self:start;padding:0">Open the ${esc(pn(P))} project page →</a>`:""}`;
+  }
+  $("#tracker").innerHTML=head+body;
+  document.querySelectorAll("#uproj .chip").forEach(b=>b.onclick=()=>{ui.up=b.dataset.v;renderTracker();$("#tracker").scrollIntoView({behavior:"smooth",block:"start"})});
+  document.querySelectorAll("#tracker .ghlink").forEach(b=>b.onclick=()=>{ui.up=b.dataset.proj;renderTracker();$("#tracker").scrollIntoView({behavior:"smooth",block:"start"})});
+  const bk=$("#uback"); if(bk) bk.onclick=()=>{ui.up="all";renderTracker()};
   document.querySelectorAll("#useg button").forEach(b=>b.onclick=()=>{ui.us=b.dataset.s;renderTracker()});
 }
 // place cards into balanced columns, keeping project order, each card to the shortest column
