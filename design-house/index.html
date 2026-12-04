@@ -183,7 +183,8 @@ input[type=search]{border-radius:12px;box-shadow:none}
 .tg-pending{background:var(--warn-soft);color:var(--warn)}
 .tg-green{background:rgba(22,163,74,.14);color:#15803d}
 .tg-amber{background:rgba(217,119,6,.16);color:#b45309}
-.tg-red{background:var(--warn-soft);color:var(--warn)}
+.tg-red{background:rgba(229,72,43,.14);color:#c2410c}
+.tg-red2{background:#9f1239;color:#fff;box-shadow:0 0 0 2px rgba(159,18,57,.35)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg-green{color:#4ade80}:root:not([data-theme="light"]) .tg-amber{color:#fbbf24}}
 :root[data-theme="dark"] .tg-green{color:#4ade80}:root[data-theme="dark"] .tg-amber{color:#fbbf24}
 .wksub{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}
@@ -296,11 +297,11 @@ const fmt = v => isDate(v) ? `${+v.slice(8)} ${MON[+v.slice(5,7)-1]} ${v.slice(0
 /* ================= TIMELINE COLOUR (RAG) RULES =================
    Every dated task has a start (the day it was uploaded) and a due date.
    Percentage rule: Elapsed % = elapsed days / total allocated days x 100
-     Green 0–33.33% · Amber >33.33–66.66% · Red >66.66% (and anything past due)
+     Green 0–50% · Amber >50–80% · Red >80–100% · Double red over 100% (past due)
    Fixed-day rule: based on days elapsed since upload
      Green up to FIXED.green days · Amber up to FIXED.amber days · Red after that (and anything past due)
    Colours are worked out from today's date every time the page opens. */
-const RAG_PCT = { green:33.33, amber:66.66 };
+const RAG_PCT = { green:50, amber:80 };
 const RAG_FIXED = { green:7, amber:14 };
 let RAG_MODE = "percent";
 try { RAG_MODE = localStorage.getItem("adh-rag-mode") || "percent"; } catch(e) {}
@@ -310,21 +311,21 @@ function ragOf(start, due){
   const total = Math.max(1, dayDiff(start, due)), el = Math.max(0, dayDiff(start, TODAY)), left = dayDiff(TODAY, due);
   const pct = el / total * 100;
   let c;
-  if(left < 0) c = "red";
+  if(left < 0) c = "red2";
   else if(RAG_MODE === "fixed") c = el <= RAG_FIXED.green ? "green" : el <= RAG_FIXED.amber ? "amber" : "red";
   else c = pct <= RAG_PCT.green ? "green" : pct <= RAG_PCT.amber ? "amber" : "red";
   return { c, pct: Math.round(pct), el, total, left, start, due, notYet: dayDiff(start, TODAY) < 0 };
 }
-const RAGCOL = { green:"#16a34a", amber:"#d97706", red:"var(--warn)" };
-const RAGLAB = { green:"Green", amber:"Amber", red:"Red" };
+const RAGCOL = { green:"#16a34a", amber:"#d97706", red:"#e5482b", red2:"#9f1239" };
+const RAGLAB = { green:"Green", amber:"Amber", red:"Red", red2:"Double red" };
 const ragTip = r => r ? `${r.el} of ${r.total} days used (${r.pct}%) · uploaded ${fmt(r.start)} · due ${fmt(r.due)}${r.left<0?` · ${-r.left} days overdue`:""}` : "";
-const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?"Overdue":r.notYet?"starts "+fmt(r.start).replace(/ \d{4}$/,""):RAG_MODE==="fixed"?r.el+" days":r.pct+"%"}</b>` : "";
+const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?r.pct+"% · overdue":r.notYet?"starts "+fmt(r.start).replace(/ \d{4}$/,""):RAG_MODE==="fixed"?r.el+" days":r.pct+"%"}</b>` : "";
 function ragBar(){
   return `<div class="ragbar"><span class="eyebrow">Colour rule</span>
     <div class="seg" role="tablist">${[["percent","Timeline %"],["fixed","Fixed days"]].map(([k,l])=>`<button role="tab" data-rag="${k}" aria-selected="${RAG_MODE===k}">${l}</button>`).join("")}</div>
     <span class="raglegend">${RAG_MODE==="fixed"
-      ? `<i style="background:${RAGCOL.green}"></i>Up to ${RAG_FIXED.green} days since upload <i style="background:${RAGCOL.amber}"></i>${RAG_FIXED.green+1}–${RAG_FIXED.amber} days <i style="background:${RAGCOL.red}"></i>Over ${RAG_FIXED.amber} days or overdue`
-      : `<i style="background:${RAGCOL.green}"></i>0–33.33% of time used <i style="background:${RAGCOL.amber}"></i>33.34–66.66% <i style="background:${RAGCOL.red}"></i>Over 66.66% or overdue`}</span></div>`;
+      ? `<i style="background:${RAGCOL.green}"></i>Up to ${RAG_FIXED.green} days since upload <i style="background:${RAGCOL.amber}"></i>${RAG_FIXED.green+1}–${RAG_FIXED.amber} days <i style="background:${RAGCOL.red}"></i>Over ${RAG_FIXED.amber} days <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Double red: past due`
+      : `<i style="background:${RAGCOL.green}"></i>0–50% of time used <i style="background:${RAGCOL.amber}"></i>50–80% <i style="background:${RAGCOL.red}"></i>80–100% <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Double red: over 100%`}</span></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-rag]"); if(!b) return;
@@ -347,7 +348,7 @@ PROJECTS.forEach(p => p.group = Object.keys(PLAN).find(g => PLAN[g].includes(p.i
 const ORDER = Object.values(PLAN).flat();
 const rankP = id => { const i = ORDER.indexOf(id); return i < 0 ? 999 : i; };
 const sortProj = L => [...L].sort((a,b) => rankP(a.p) - rankP(b.p));
-const TAGR = {done:0, green:1, amber:1, red:1, undefined:2, pending:3};
+const TAGR = {done:0, green:1, amber:1, red:1, red2:1, undefined:2, pending:3};
 const sortPts = L => L.map((q,i)=>[q,i]).sort((a,b)=>(TAGR[a[0].tag]-TAGR[b[0].tag])||(a[1]-b[1])).map(x=>x[0]);
 PROJECTS.sort((a,b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 function acat(x){
@@ -430,7 +431,7 @@ function tabTimeline(p){
     <div class="legend">${["rel","late","client","due"].map(k=>`<span><i style="background:${COL[k]};${k==="client"?"opacity:.45":""}"></i>${LAB[k]}</span>`).join("")}</div>
     ${p.milestones?`<section style="display:grid;gap:10px"><h3 style="font-family:var(--f-display);font-size:20px;margin:0">Key dates</h3><div class="list">${p.milestones.map(m=>{
       const d=Math.round((new Date(m.dt)-new Date(TODAY))/864e5), past=(m.end||m.dt)<TODAY;
-      const tag=m.done?"Done":m.closed?(past?"Over":d<=0?"Closed now":"Office closed"):past?"Check status":d===0?"Today":d+" days left";
+      const tag=m.done?"Done":m.closed?(past?"Over":d<=0?"Closed now":"Office closed"):past?"Check status":d===0?"Today":d+(d===1?" day left":" days left");
       return `<div class="row"><span class="dot" style="background:${m.done?"var(--accent)":m.closed?"var(--warn)":"var(--due)"}"></span><div class="t"><div>${esc(m.t)}</div><small style="font-family:var(--f-body);font-size:13px">${esc(m.by)}${m.note?" · "+esc(m.note):""}</small></div><div class="d">${fmt(m.dt)}${m.end?" – "+fmt(m.end):""}<small>${tag}</small></div></div>`}).join("")}</div></section>`:""}
     ${months.length?`<p class="hint">Tap a month to see the drawings due for GFC.</p>`:`<div class="empty">No GFC dates in this drawing list yet.</div>`}
     <div class="strip">${months.map(k=>{const L=by(k);const parts=["rel","late","client","due"].map(c=>[c,L.filter(d=>d.c===c).length]);
@@ -501,7 +502,7 @@ function tabApprovals(p){
     ${p.approvalsNote?`<p class="hint">${esc(p.approvalsNote)}</p>`:""}`;
   const draw=()=>{const L=A.filter(x=>ui.af==="all"||x.c===ui.af);
     $("#alist").innerHTML=L.length?`<div class="list">${L.map(x=>{
-      let when="";if(isDate(x.dt)){if(x.target&&x.c!=="done"){const d=days(x.dt);when=`Target ${fmt(x.dt)}<small style="${d<0?"color:var(--warn)":""}">${d<0?Math.abs(d)+" days overdue":d===0?"Today":d+" days left"}</small>`}else when=`${fmt(x.dt)}<small>${ALAB[x.c]}</small>`}else when=`–<small>${ALAB[x.c]}</small>`;
+      let when="";if(isDate(x.dt)){if(x.target&&x.c!=="done"){const d=days(x.dt);when=`Target ${fmt(x.dt)}<small style="${d<0?"color:var(--warn)":""}">${d<0?Math.abs(d)+(d===-1?" day overdue":" days overdue"):d===0?"Today":d+(d===1?" day left":" days left")}</small>`}else when=`${fmt(x.dt)}<small>${ALAB[x.c]}</small>`}else when=`–<small>${ALAB[x.c]}</small>`;
       const rr=x.c!=="done"&&x.target?ragOf(x.start||APPROVALS_START,x.dt):null;
       return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:ACOL[x.c]}"></span><div class="t"><div>${esc(x.a)} ${x.c!=="done"&&x.target?ragChip(ragOf(x.start||APPROVALS_START,x.dt)):""}</div><small style="font-family:var(--f-body);font-size:13px">${esc(x.s)}</small></div><div class="d">${when}</div></div>`}).join("")}</div>`:`<div class="empty">Nothing in this group.</div>`};
   P.querySelectorAll("#achips .chip").forEach(b=>b.onclick=()=>{ui.af=b.dataset.v;P.querySelectorAll("#achips .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
@@ -739,7 +740,7 @@ function renderTracker(){
     ${L.length?`<div class="list">${L.map(u=>{
       let tag;
       if(u.s==="done") tag="Done"; else if(u.stage) tag=esc(u.stage);
-      else{const d=days(u.dt);tag=u.end&&u.dt<=TODAY&&u.end>=TODAY?"Now":d<0?`<span style="color:var(--warn)">${-d} days past · confirm</span>`:d===0?"Today":d+" days left"}
+      else{const d=days(u.dt);tag=u.end&&u.dt<=TODAY&&u.end>=TODAY?"Now":d<0?`<span style="color:var(--warn)">${-d} days past · confirm</span>`:d===0?"Today":d+(d===1?" day left":" days left")}
       const rr=u.s!=="done"&&!u.end?ragOf(u.start||"2026-11-05",u.dt):null;
       return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div><span class="tag">${esc(pn(u.p))}</span> ${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d" ${rr?`style="color:${RAGCOL[rr.c]}"`:""}>${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`}).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()} for this project.</div>`}`;
   document.querySelectorAll("#uproj .chip").forEach(b=>b.onclick=()=>{ui.up=b.dataset.v;renderTracker()});
@@ -757,7 +758,7 @@ function packCards(){
   cards.forEach(c=>{const h=cols.map(x=>x.offsetHeight);cols[h.indexOf(Math.min(...h))].appendChild(c)});
 }
 let packT; window.addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(()=>{const g=$("#wkgrid");if(g&&g.dataset.n!==String(g.clientWidth>=900?3:g.clientWidth>=600?2:1)){g.dataset.n="";packCards()}},150)});
-const TAGLAB={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red"};
+const TAGLAB={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red",red2:"Double red"};
 function applyRag(){
   WEEKS.forEach(w=>w.projects.forEach(x=>x.points.forEach(q=>{
     if(!q.due || q.tag==="done" || q.tag==="pending") return;
@@ -767,7 +768,7 @@ function applyRag(){
 const sd = v => fmt(v).replace(/ \d{4}$/,"");
 function tlLine(q){
   const r=q.rag, col=RAGCOL[r.c], w=r.notYet?0:Math.min(100,r.pct);
-  const status=r.left<0?`${-r.left} days overdue`:r.notYet?`starts ${sd(r.start)}`:r.left===0?"due today":`${r.left} days left`;
+  const status=r.left<0?`${-r.left} day${r.left===-1?"":"s"} overdue`:r.notYet?`starts ${sd(r.start)}`:r.left===0?"due today":`${r.left} day${r.left===1?"":"s"} left`;
   return `<span class="tl" title="${esc(ragTip(r))}"><span class="tld">${sd(r.start)}</span><span class="tlbar"><i style="width:${w}%;background:${col}"></i>${r.notYet?"":`<b style="left:${w}%;background:${col}"></b>`}</span><span class="tld">${sd(r.due)}</span></span>
     <span class="tlmeta" style="color:${col}">${q.when&&!/^(Est|Date|Timeline)/.test(q.when)?esc(q.when)+" · ":""}${status}${r.notYet?"":" · "+(RAG_MODE==="fixed"?r.el+" of "+r.total+" days":r.pct+"% of time used")}</span>`;
 }
