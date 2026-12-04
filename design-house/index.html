@@ -205,6 +205,11 @@ input[type=search]{border-radius:12px;box-shadow:none}
 .psrc{color:var(--muted);font-weight:500}
 .pnx{color:var(--info)}
 .nxt.red,.nxt.red i,.pnx.red{color:var(--warn);font-weight:600}
+.tl{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
+.tlbar{position:relative;display:block!important;height:8px;border-radius:999px;background:var(--track)}
+.tlbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.tlbar b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--paper-hi);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tlmeta{display:block;margin-top:4px;font-size:13px;font-weight:600}
 .ragbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .ragbar .seg button{padding:6px 14px;font-size:13px}
 .raglegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--muted)}
@@ -736,7 +741,7 @@ function renderTracker(){
       if(u.s==="done") tag="Done"; else if(u.stage) tag=esc(u.stage);
       else{const d=days(u.dt);tag=u.end&&u.dt<=TODAY&&u.end>=TODAY?"Now":d<0?`<span style="color:var(--warn)">${-d} days past · confirm</span>`:d===0?"Today":d+" days left"}
       const rr=u.s!=="done"&&!u.end?ragOf(u.start||"2026-11-05",u.dt):null;
-      return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div><span class="tag">${esc(pn(u.p))}</span> ${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d">${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`}).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()} for this project.</div>`}`;
+      return `<div class="row"><span class="dot" style="background:${rr?RAGCOL[rr.c]:UCOL[u.s]}"></span><div class="t"><div><span class="tag">${esc(pn(u.p))}</span> ${esc(u.t)} ${ragChip(rr)}</div><small style="font-family:var(--f-body);font-size:13px">${esc([u.by,u.note].filter(Boolean).join(" · "))}</small></div><div class="d" ${rr?`style="color:${RAGCOL[rr.c]}"`:""}>${fmt(u.dt)}${u.end?" – "+fmt(u.end):""}<small>${tag}</small></div></div>`}).join("")}</div>`:`<div class="empty">Nothing ${UST[ui.us].toLowerCase()} for this project.</div>`}`;
   document.querySelectorAll("#uproj .chip").forEach(b=>b.onclick=()=>{ui.up=b.dataset.v;renderTracker()});
   document.querySelectorAll("#useg button").forEach(b=>b.onclick=()=>{ui.us=b.dataset.s;renderTracker()});
 }
@@ -759,11 +764,18 @@ function applyRag(){
     q.rag = ragOf(q.start||w.added, q.due); if(q.rag) q.tag = q.rag.c;
   })));
 }
+const sd = v => fmt(v).replace(/ \d{4}$/,"");
+function tlLine(q){
+  const r=q.rag, col=RAGCOL[r.c], w=r.notYet?0:Math.min(100,r.pct);
+  const status=r.left<0?`${-r.left} days overdue`:r.notYet?`starts ${sd(r.start)}`:r.left===0?"due today":`${r.left} days left`;
+  return `<span class="tl" title="${esc(ragTip(r))}"><span class="tld">${sd(r.start)}</span><span class="tlbar"><i style="width:${w}%;background:${col}"></i>${r.notYet?"":`<b style="left:${w}%;background:${col}"></b>`}</span><span class="tld">${sd(r.due)}</span></span>
+    <span class="tlmeta" style="color:${col}">${q.when&&!/^(Est|Date|Timeline)/.test(q.when)?esc(q.when)+" · ":""}${status}${r.notYet?"":" · "+(RAG_MODE==="fixed"?r.el+" of "+r.total+" days":r.pct+"% of time used")}</span>`;
+}
 const tagChip = q => q.rag ? ragChip(q.rag) : q.tag ? `<b class="tg tg-${q.tag}">${TAGLAB[q.tag]}</b>` : "";
 function weekBlock(w,top){
   const kids=WEEKS.filter(k=>k.in===w.id);
   return `<details class="prevwk${top?"":" sub"}"><summary><span><span class="eyebrow">${esc(w.range)}</span><b>${esc(w.label)}</b>${w.sub?`<small>${esc(w.sub)}</small>`:""}</span><span class="count">${w.projects.reduce((s,x)=>s+x.points.length,0)} updates</span></summary>
-    <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?tagChip(q)+" ":""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx${q.red?" red":""}">(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}
+    <div class="prevbody">${sortProj(w.projects).map(x=>`<div class="prevproj"><h4>${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:esc(x.name)}</h4><ul>${sortPts(x.points).map(q=>`<li>${q.tag?tagChip(q)+" ":""}${q.src?`<span class="psrc">${esc(q.src)}:</span> `:""}${esc(q.t)}${q.next?` <span class="pnx${q.red?" red":""}" ${q.rag?`style="color:${RAGCOL[q.rag.c]}"`:""}>(${esc(q.when||"Next")}: ${esc(q.next)})</span>`:""}</li>`).join("")}</ul></div>`).join("")}
     ${kids.length?`<div class="kids"><div class="eyebrow">Earlier weeks combined here</div>${kids.map(k=>weekBlock(k,false)).join("")}</div>`:""}</div></details>`;
 }
 function viewUpdates(){
@@ -780,7 +792,7 @@ function viewUpdates(){
       const groups=[...new Set(x.points.map(q=>q.src||""))].sort((a,b)=>(a?1:0)-(b?1:0));
       return `<section class="wkcard">
       <div class="wkt">${x.p?`<a href="#p-${x.p}">${esc(x.name)}</a>`:`<a>${esc(x.name)}</a>`}<span class="count">${x.points.length} ${x.points.length>1?"updates":"update"}</span></div>
-      ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src">${tagChip(q)}</span>`:""}<span>${esc(q.t)}</span>${q.next?`<span class="nxt${q.red?" red":""}"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
+      ${groups.map(g=>{const P=sortPts(x.points.filter(q=>(q.src||"")===g));return `${g?`<div class="wksub">${esc(g)}</div>`:""}<ol>${P.map(q=>`<li>${q.tag?`<span class="src">${tagChip(q)}</span>`:""}<span>${esc(q.t)}</span>${q.rag?tlLine(q):q.next?`<span class="nxt${q.red?" red":""}"><i>${esc(q.when||"Next week")} · </i>${esc(q.next)}</span>`:""}</li>`).join("")}</ol>`}).join("")}
     </section>`}).join("")}</div>
     ${PREV.length?`<div class="eyebrow" style="margin-top:6px">Previous weeks</div>`:""}${PREV.map(w=>weekBlock(w,true)).join("")}
     <section id="tracker" style="display:grid;gap:16px;margin-top:18px"></section>
