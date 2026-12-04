@@ -297,7 +297,7 @@ const fmt = v => isDate(v) ? `${+v.slice(8)} ${MON[+v.slice(5,7)-1]} ${v.slice(0
 /* ================= TIMELINE COLOUR (RAG) RULES =================
    Every dated task has a start (the day it was uploaded) and a due date.
    Percentage rule: Elapsed % = elapsed days / total allocated days x 100
-     Green 0–50% · Amber >50–80% · Red >80–100% · Double red over 100% (past due)
+     Green 0–50% · Amber >50–80% · Red >80–100% · Over delay over 100% (past due)
    Fixed-day rule: based on days elapsed since upload
      Green up to FIXED.green days · Amber up to FIXED.amber days · Red after that (and anything past due)
    Colours are worked out from today's date every time the page opens. */
@@ -317,15 +317,15 @@ function ragOf(start, due){
   return { c, pct: Math.round(pct), el, total, left, start, due, notYet: dayDiff(start, TODAY) < 0 };
 }
 const RAGCOL = { green:"#16a34a", amber:"#d97706", red:"#e5482b", red2:"#9f1239" };
-const RAGLAB = { green:"Green", amber:"Amber", red:"Red", red2:"Double red" };
+const RAGLAB = { green:"Green", amber:"Amber", red:"Red", red2:"Over delay" };
 const ragTip = r => r ? `${r.el} of ${r.total} days used (${r.pct}%) · uploaded ${fmt(r.start)} · due ${fmt(r.due)}${r.left<0?` · ${-r.left} days overdue`:""}` : "";
-const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?r.pct+"% · overdue":r.notYet?"starts "+fmt(r.start).replace(/ \d{4}$/,""):RAG_MODE==="fixed"?r.el+" days":r.pct+"%"}</b>` : "";
+const ragChip = r => r ? `<b class="tg tg-${r.c}" title="${esc(ragTip(r))}">${RAGLAB[r.c]} · ${r.left<0?r.pct+"%":r.notYet?"starts "+fmt(r.start).replace(/ \d{4}$/,""):RAG_MODE==="fixed"?r.el+" days":r.pct+"%"}</b>` : "";
 function ragBar(){
   return `<div class="ragbar"><span class="eyebrow">Colour rule</span>
     <div class="seg" role="tablist">${[["percent","Timeline %"],["fixed","Fixed days"]].map(([k,l])=>`<button role="tab" data-rag="${k}" aria-selected="${RAG_MODE===k}">${l}</button>`).join("")}</div>
     <span class="raglegend">${RAG_MODE==="fixed"
-      ? `<i style="background:${RAGCOL.green}"></i>Up to ${RAG_FIXED.green} days since upload <i style="background:${RAGCOL.amber}"></i>${RAG_FIXED.green+1}–${RAG_FIXED.amber} days <i style="background:${RAGCOL.red}"></i>Over ${RAG_FIXED.amber} days <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Double red: past due`
-      : `<i style="background:${RAGCOL.green}"></i>0–50% of time used <i style="background:${RAGCOL.amber}"></i>50–80% <i style="background:${RAGCOL.red}"></i>80–100% <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Double red: over 100%`}</span></div>`;
+      ? `<i style="background:${RAGCOL.green}"></i>Up to ${RAG_FIXED.green} days since upload <i style="background:${RAGCOL.amber}"></i>${RAG_FIXED.green+1}–${RAG_FIXED.amber} days <i style="background:${RAGCOL.red}"></i>Over ${RAG_FIXED.amber} days <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Over delay: past due`
+      : `<i style="background:${RAGCOL.green}"></i>0–50% of time used <i style="background:${RAGCOL.amber}"></i>50–80% <i style="background:${RAGCOL.red}"></i>80–100% <i style="background:${RAGCOL.red2};box-shadow:0 0 0 2px ${RAGCOL.red2}55"></i>Over delay: over 100%`}</span></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-rag]"); if(!b) return;
@@ -758,7 +758,7 @@ function packCards(){
   cards.forEach(c=>{const h=cols.map(x=>x.offsetHeight);cols[h.indexOf(Math.min(...h))].appendChild(c)});
 }
 let packT; window.addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(()=>{const g=$("#wkgrid");if(g&&g.dataset.n!==String(g.clientWidth>=900?3:g.clientWidth>=600?2:1)){g.dataset.n="";packCards()}},150)});
-const TAGLAB={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red",red2:"Double red"};
+const TAGLAB={done:"Completed",pending:"Pending",green:"Green",amber:"Amber",red:"Red",red2:"Over delay"};
 function applyRag(){
   WEEKS.forEach(w=>w.projects.forEach(x=>x.points.forEach(q=>{
     if(!q.due || q.tag==="done" || q.tag==="pending") return;
