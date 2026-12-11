@@ -518,6 +518,39 @@ function tabApprovals(p){
 /* ================= WEEKLY WORK UPDATES — add each new week at the top =================
    points: t = what happened, next = what follows next week (optional) */
 const WEEKS = [
+  { id:"dec-w2", added:"2026-12-11", label:"Dec 2nd week", range:"6 – 12 Dec 2026", sub:"Status updates of this week (11 Dec)",
+    projects:[
+      { p:"konak", name:"KONAK", points:[
+        {src:"Club house", due:"2026-12-31", t:"Final budgets under final review; will be done by end of this month", when:"By 31 Dec", next:"Due 31 Dec"},
+        {src:"Approvals", t:"PCB NOC: amendment for additional extent will be done once the Environmental Clearance copy is received"} ]},
+      { p:"edge", name:"EDGE", points:[
+        {src:"Approvals", tag:"done", t:"Environmental Clearance: amendment for additional extent done on 4 Dec"},
+        {src:"Approvals", t:"PCB NOC: amendment for additional extent will be done once the Environmental Clearance copy is received"},
+        {tag:"done", t:"Landscape consultant finalised; will be shared with all teams next week"} ]},
+      { p:"bitc", name:"BITC", points:[
+        {tag:"done", t:"13 prototype flats: 3D mood board confirmation done"},
+        {tag:"done", t:"Renders for two flat types done and updated to the Show Flat team"} ]},
+      { p:"the-woods", name:"The Woods", points:[
+        {src:"3D · iBrain", tag:"done", t:"Final 3D model done; final review and changes given to the 3D team"},
+        {src:"3D · iBrain", due:"2026-12-31", t:"Final renders (incl. entire site, Plot 30 and West facing villa)", when:"By 31 Dec", next:"Due 31 Dec"} ]},
+      { p:"iqon-west", name:"IQON WEST", points:[
+        {src:"Gateway", due:"2026-12-23", t:"Fabrication drawings, quotes, fabrication and installation complete", when:"By 23 Dec", next:"Due 23 Dec"},
+        {src:"East side amenities", due:"2026-12-18", t:"Vendor, contractor and material finalisation", when:"By 18 Dec", next:"Due 18 Dec"} ]},
+      { p:"s73", name:"S73", points:[
+        {due:"2026-12-31", t:"Floor plans under progress", when:"By 31 Dec", next:"Due 31 Dec"} ]},
+      { p:"m82", name:"M82", points:[
+        {tag:"done", t:"Floor plans for the EC filing are given (final plans review with Ar. Kalyan)"},
+        {t:"Looking for a new architect for M82"},
+        {src:"Approvals", t:"EC filing by 15 Jan 2027; waiting for the final floor plan"} ]},
+      { p:"mdp25", name:"MDP25", points:[
+        {tag:"done", t:"Added as a new project"},
+        {due:"2026-12-31", t:"Floor plans under progress", when:"By 31 Dec", next:"Due 31 Dec"},
+        {src:"Approvals", start:"2026-11-27", due:"2027-01-15", t:"EC filing and revenue clearance will be done", when:"By 15 Jan", next:"Due 15 Jan 2027"} ]},
+      { p:"k30", name:"K30", points:[
+        {tag:"done", t:"Added as a new project"},
+        {due:"2026-12-31", t:"Floor plans under progress", when:"By 31 Dec", next:"Due 31 Dec"},
+        {src:"Approvals", start:"2026-11-27", due:"2027-01-15", t:"EC filing will be done", when:"By 15 Jan", next:"Due 15 Jan 2027"} ]}
+    ]},
   { id:"dec-w1", added:"2026-12-04", label:"Dec 1st week", range:"29 Nov – 5 Dec 2026", sub:"Tasks with timelines, uploaded 4 Dec",
     projects:[
       { p:"konak", name:"KONAK", points:[
