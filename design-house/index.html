@@ -288,6 +288,10 @@ const PROJECTS = [
       {a:"RERA Application", s:"Estimated 5 Dec 2026", dt:"2026-12-05", target:true, c:"progress", start:"2026-11-27"}] },
   { id:"bitc", name:"BITC", full:"Breeze in the Courtyard", location:"Kondakal, Mokila",
     drawings: BITC.drawings, team: BITC.appointments },
+  { id:"mdp25", name:"MDP25",
+    approvals:[ {a:"EC Filing & Revenue Clearance", s:"Will be done by 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending", start:"2026-11-27"}] },
+  { id:"k30", name:"K30",
+    approvals:[ {a:"EC Filing", s:"Will be done by 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending", start:"2026-11-27"}] },
   { id:"s73", name:"S73",
     approvals:[ {a:"EC Filing", s:"Target 15 Jan 2027", dt:"2027-01-15", target:true, c:"pending", start:"2026-11-27"}] },
   { id:"uta", name:"UTA" },
@@ -345,7 +349,7 @@ function cat(d){
   return isDate(d.dt) && d.dt < TODAY ? "late" : "due";
 }
 const GROUPS = [["current","Current projects"],["completed","Completed"],["upcoming","Upcoming"]];
-const PLAN = { current:["konak","utf","edge","experience-centre","bitc","the-woods"], completed:["uta","iqon-west"], upcoming:["s73","m82"] };
+const PLAN = { current:["konak","utf","edge","experience-centre","bitc","the-woods"], completed:["uta","iqon-west"], upcoming:["s73","m82","mdp25","k30"] };
 PROJECTS.forEach(p => p.group = Object.keys(PLAN).find(g => PLAN[g].includes(p.id)) || "current");
 const ORDER = Object.values(PLAN).flat();
 const rankP = id => { const i = ORDER.indexOf(id); return i < 0 ? 999 : i; };
@@ -571,10 +575,10 @@ const WEEKS = [
         {src:"Digital integrations", tag:"pending", t:"Pending: balcony scans (A404, A503, B701 and the 6 unsold flats), master layout and landscape, clubhouse and terrace pool, aerial/skywalk, and 3D model with flat availability"} ]},
       { p:"iqon-west", name:"IQON WEST", points:[
         {src:"Digital integrations", tag:"pending", t:"Pending: Villas 15 & 19 balcony, entrance and terrace views; aerial/skywalk; Fatehpur Bridge to gate route joined to the Konak route; villa availability in the master layouts"} ]},
-      { p:null, name:"MDP25", points:[
+      { p:"mdp25", name:"MDP25", points:[
         {src:"Targets", due:"2027-01-15", t:"EC filing and revenue clearance", when:"15 Jan 2027", next:"Target date"},
         {src:"Designs & conceptual", due:"2026-12-07", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]},
-      { p:null, name:"K30", points:[
+      { p:"k30", name:"K30", points:[
         {src:"Targets", due:"2027-01-15", t:"EC filing", when:"15 Jan 2027", next:"Target date"},
         {src:"Designs & conceptual", due:"2026-12-07", t:"Floor plans", when:"Est. Dec 1st week", next:"Floor plans"} ]}
     ]},
@@ -692,8 +696,8 @@ const UPDATES = [
   {start:"2027-01-08", p:"bitc", dt:"2027-01-15", s:"upcoming", t:"Tracker launch: demo to stakeholders", by:"Design team", note:"1 week"},
   {start:"2026-12-04", p:"uta", dt:"2027-01-01", s:"upcoming", t:"Storm water approval from local body and feasible provision nearby (incl. execution)", by:"Approvals", note:"4 weeks"},
   {start:"2026-11-27", p:"m82", dt:"2026-12-07", s:"upcoming", t:"Floor plans conclusion", by:"Design team", note:"Estimated Dec 1st week"},
-  {start:"2026-11-27", p:"MDP25", dt:"2026-12-07", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 1st week"},
-  {start:"2026-11-27", p:"K30", dt:"2026-12-07", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 1st week"},
+  {start:"2026-11-27", p:"mdp25", dt:"2026-12-07", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 1st week"},
+  {start:"2026-11-27", p:"k30", dt:"2026-12-07", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 1st week"},
   {start:"2026-11-27", p:"s73", dt:"2026-12-14", s:"upcoming", t:"Floor plans", by:"Design team", note:"Estimated Dec 2nd week"},
   {start:"2026-11-27", p:"the-woods", dt:"2026-12-14", s:"upcoming", t:"3D renders", by:"iBrain", note:"Model almost done; estimated Dec 2nd week"},
   {start:"2026-11-27", p:"konak", dt:"2026-12-14", s:"upcoming", t:"Walkthrough", by:"OpenSky VR", note:"Model almost done; estimated Dec 2nd week"},
@@ -709,8 +713,8 @@ const UPDATES = [
   {start:"2026-12-04", p:"the-woods", dt:"2027-01-01", s:"ongoing", t:"Plot 30 villa draft render view", by:"iBrain", note:"The Woods model is getting ready; renders will be done in the next 4 weeks"},
   {start:"2026-12-04", p:"the-woods", dt:"2027-01-01", s:"ongoing", t:"West facing villa 3D model", by:"iBrain", note:"The Woods model is getting ready; renders will be done in the next 4 weeks"},
   {start:"2026-11-27", p:"edge", dt:"2026-12-05", s:"upcoming", t:"RERA application", by:"Approvals", note:"Estimated date"},
-  {start:"2026-11-27", p:"MDP25", dt:"2027-01-15", s:"upcoming", t:"EC filing and revenue clearance", by:"Approvals", note:"Target"},
-  {start:"2026-11-27", p:"K30", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
+  {start:"2026-11-27", p:"mdp25", dt:"2027-01-15", s:"upcoming", t:"EC filing and revenue clearance", by:"Approvals", note:"Target"},
+  {start:"2026-11-27", p:"k30", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
   {start:"2026-11-27", p:"s73", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
   {start:"2026-11-27", p:"m82", dt:"2027-01-15", s:"upcoming", t:"EC filing", by:"Approvals", note:"Target"},
   {p:"edge", dt:"2026-11-10", s:"done", t:"HMDA building permission: final proceeding letter received", by:"Approvals"},
