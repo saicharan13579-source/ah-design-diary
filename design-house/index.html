@@ -534,10 +534,10 @@ const WEEKS = [
         {due:"2027-01-01", t:"Storm water approval from the local body, plus a feasible nearby location for the provision (including execution) for our project", when:"4 weeks", next:"Due 1 Jan"} ]},
       { p:"iqon-west", name:"IQON WEST", points:[
         {src:"Gateway", tag:"done", t:"Stage 1: Design finalised (Option 7, leaf-shaped canopies)"},
-        {src:"Gateway", t:"Stage 2: Working and fabrication drawings for the fabricator", when:"Timeline", next:"Date to be set"},
-        {src:"Gateway", t:"Stage 3: Fabricator quotes and finalisation", when:"Timeline", next:"Date to be set"},
-        {src:"Gateway", t:"Stage 4: Fabrication", when:"Timeline", next:"Date to be set"},
-        {src:"Gateway", t:"Stage 5: Installation on site and handover", when:"Timeline", next:"Date to be set"},
+        {src:"Gateway", start:"2026-12-11", due:"2026-12-23", t:"Stage 2: Working and fabrication drawings for the fabricator", when:"Complete by 23 Dec", next:"Due 23 Dec"},
+        {src:"Gateway", start:"2026-12-11", due:"2026-12-23", t:"Stage 3: Fabricator quotes and finalisation", when:"Complete by 23 Dec", next:"Due 23 Dec"},
+        {src:"Gateway", start:"2026-12-11", due:"2026-12-23", t:"Stage 4: Fabrication", when:"Complete by 23 Dec", next:"Due 23 Dec"},
+        {src:"Gateway", start:"2026-12-11", due:"2026-12-23", t:"Stage 5: Installation on site and handover", when:"Complete by 23 Dec", next:"Due 23 Dec"},
         {src:"East side amenities", t:"Survey demarcation", when:"Date", next:"5 Nov 2026"},
         {src:"East side amenities", t:"Design final", when:"Date", next:"To be confirmed with Harshitha"},
         {src:"East side amenities", t:"After design: vendor and contractor finalisation, with materials", when:"Timeline", next:"Date to be set"} ]}
@@ -681,6 +681,7 @@ const WEEKS = [
 ];
 /* Running list of dated items — s: "done" | "ongoing" | "upcoming" */
 const UPDATES = [
+  {start:"2026-12-11", p:"iqon-west", dt:"2026-12-23", s:"upcoming", t:"Gateway: drawings, fabrication and installation complete", by:"Design team", note:"Completion date including installation"},
   {start:"2026-12-04", p:"konak", dt:"2026-12-25", s:"upcoming", t:"Club house: interior execution consultant on board, with budgets", by:"Design team", note:"3 weeks"},
   {start:"2026-12-04", p:"konak", dt:"2026-12-18", s:"upcoming", t:"Club house: building materials and services confirmed, with budget", by:"Design team", note:"2 weeks"},
   {start:"2026-12-04", p:"edge", dt:"2026-12-18", s:"upcoming", t:"Interior consultant finalised, with mood board and budgets", by:"Design team", note:"2 weeks"},
